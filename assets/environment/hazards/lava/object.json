@@ -1,0 +1,8 @@
+{
+  "name": "lava",
+  "render_layer": "Hazard",
+  "interacts_with": [
+    "Player",
+    "Enemy"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "can_walk": true,
+  "can_jump": true,
+  "can_fly": false
+}

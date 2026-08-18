@@ -1,0 +1,9 @@
+{
+  "name": "stone_floor",
+  "render_layer": "Ground",
+  "interacts_with": [
+    "Player",
+    "Enemy",
+    "Projectile"
+  ]
+}

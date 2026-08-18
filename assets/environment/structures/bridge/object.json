@@ -1,0 +1,9 @@
+{
+  "name": "bridge",
+  "render_layer": "Structure",
+  "interacts_with": [
+    "Player",
+    "Enemy",
+    "Projectile"
+  ]
+}

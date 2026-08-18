@@ -1,0 +1,8 @@
+{
+  "name": "chest",
+  "render_layer": "Interactable",
+  "interacts_with": [
+    "Player"
+  ],
+  "interactable": true
+}

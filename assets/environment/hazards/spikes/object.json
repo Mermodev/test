@@ -1,0 +1,8 @@
+{
+  "name": "spikes",
+  "render_layer": "Hazard",
+  "interacts_with": [
+    "Player",
+    "Enemy"
+  ]
+}

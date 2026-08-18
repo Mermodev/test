@@ -1,0 +1,11 @@
+{
+  "basis": 1.0,
+  "aggression": [
+    0,
+    1
+  ],
+  "attack_desire": [
+    0,
+    1
+  ]
+}
