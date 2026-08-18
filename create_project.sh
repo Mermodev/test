@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${1:-MyGame}"
+ROOT="${1:-Call_of_the_void}"
 
 if [[ -e "$ROOT" ]]; then
     echo "ERROR: '$ROOT' already exists."
@@ -16,7 +16,7 @@ mkdir -p \
   source/{engine/{platform,graphics,audio},game/{player,enemy,environment,combat,ai,movement,world,save,ui},lib} \
   third_party
 
-touch source/main.cpp README.md PLAN.md CMakeLists.txt .gitignore
+touch source/main.cpp README.md CMakeLists.txt .gitignore
 
 echo "Created scaffold at: $ROOT"
 echo "Next: cd $ROOT && cmake -S . -B build && cmake --build build"
