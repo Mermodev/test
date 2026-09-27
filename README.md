@@ -17,6 +17,8 @@ The `statistics/` folder has a couple of .stat files
 
 The folder `behaviour/` stores the data that the enemy has learned from the player. It is filled automatically and should not be modified once generated.
 
+## Source 
+In source folder we have all the scripts of out project.
 # Engine
 The folder `engine/` contains all libraries that are responsible for all the physics and mathematics calclutaion as well as input and audio.
 1. Audio.h -> An abstract library that handles audio mixing and output
