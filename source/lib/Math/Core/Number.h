@@ -1,3 +1,4 @@
+#pragma once
 #include "Type.h"
 #include "Constants.h"
 
@@ -66,3 +67,4 @@ template<typename T, typename W>
 inline T Lerp(const T&From, const T&To, const W&Time){
   return T(From + (To - From) * Time);
 }
+

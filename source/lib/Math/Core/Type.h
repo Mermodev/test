@@ -1,5 +1,4 @@
 #pragma once
-
 #include "../../Debug.h"
 #include <cstdint>
 #include <cmath>
@@ -8,7 +7,7 @@
 #include <iostream>
 
 class Short;
-class Int;
+class Integer;
 class Long;
 class Float;
 class Double;
@@ -24,7 +23,7 @@ namespace NumberDetail{
   // Standard type -> number type it corresponds to.
   template<typename T> struct BuiltinMap{ using Type = void; };
   template<> struct BuiltinMap<short>{ using Type = Short; };
-  template<> struct BuiltinMap<int>{ using Type = Int; };
+  template<> struct BuiltinMap<int>{ using Type = Integer; };
   template<> struct BuiltinMap<long>{ using Type = Long; };
   template<> struct BuiltinMap<long long>{ using Type = Long; };
   template<> struct BuiltinMap<float>{ using Type = Float; };
@@ -48,7 +47,7 @@ namespace NumberDetail{
   // --- Promotion rules (same as the standard usual arithmetic conversions) ---
   template<typename T> struct Rank : std::integral_constant<int, 0> {};
   template<> struct Rank<Short> : std::integral_constant<int, 1> {};
-  template<> struct Rank<Int> : std::integral_constant<int, 2> {};
+  template<> struct Rank<Integer> : std::integral_constant<int, 2> {};
   template<> struct Rank<Long> : std::integral_constant<int, 3> {};
   template<> struct Rank<Float> : std::integral_constant<int, 4> {};
   template<> struct Rank<Double> : std::integral_constant<int, 5> {};
@@ -417,7 +416,7 @@ class Short{
     }
 };
 
-class Int{
+class Integer{
   private:
     int32_t value = 0;
   public:
@@ -428,10 +427,10 @@ class Int{
     using NumberTag = void;
     static constexpr bool IsInteger = true;
     // --- Constructors ---
-    constexpr Int() noexcept : value(0) {}
-    constexpr Int(int32_t _value) noexcept : value(_value) {}
+    constexpr Integer() noexcept : value(0) {}
+    constexpr Integer(int32_t _value) noexcept : value(_value) {}
     template<typename T, typename = typename T::NumberTag>
-    Int(const T& Other) noexcept : value(0){
+    Integer(const T& Other) noexcept : value(0){
       if constexpr(T::IsInteger){
         value = static_cast<int32_t>(Other.Raw());
         if(Other.Raw() > Max)
@@ -448,7 +447,7 @@ class Int{
       }
     }
     template<typename T, std::enable_if_t<NumberDetail::IsBuiltin<T>, int> = 0>
-    constexpr Int(T Other) noexcept : value(0){
+    constexpr Integer(T Other) noexcept : value(0){
       const NumberDetail::ConvertStatus Status = NumberDetail::Convert(Other, value);
       if(Status == NumberDetail::ConvertStatus::Overflow)
         LogError("Number.h", "Int(T)", "Detected overflow while converting value.");
@@ -460,8 +459,8 @@ class Int{
     // --- Accessors ---
     constexpr int32_t Raw() const noexcept{ return value; }
     // --- Arithmetic operators ---
-    Int operator+ (const Int& Other) const noexcept{
-      Int Result;
+    Integer operator+ (const Integer& Other) const noexcept{
+      Integer Result;
       Result.value = static_cast<int32_t>(static_cast<uint32_t>(value) + static_cast<uint32_t>(Other.value));
       const bool APositive = !(value & 0x80000000);
       const bool BPositive = !(Other.value & 0x80000000);
@@ -472,8 +471,8 @@ class Int{
         LogError("Number.h", "Int::operator+", "Detected underflow while adding values.");
       return Result;
     }
-    Int operator- (const Int& Other) const noexcept{
-      Int Result;
+    Integer operator- (const Integer& Other) const noexcept{
+      Integer Result;
       Result.value = static_cast<int32_t>(static_cast<uint32_t>(value) - static_cast<uint32_t>(Other.value));
       const bool APositive = !(value & 0x80000000);
       const bool BPositive = (Other.value & 0x80000000);
@@ -484,8 +483,8 @@ class Int{
         LogError("Number.h", "Int::operator-", "Detected underflow while subtracting values.");
       return Result;
     }
-    Int operator* (const Int& Other) const noexcept{
-      Int Result;
+    Integer operator* (const Integer& Other) const noexcept{
+      Integer Result;
       Result.value = static_cast<int32_t>(static_cast<uint32_t>(value) * static_cast<uint32_t>(Other.value));
       if(value == Min && Other.value == -1)
         LogError("Number.h", "Int::operator*", "Detected overflow while multiplying values.");
@@ -493,8 +492,8 @@ class Int{
         LogError("Number.h", "Int::operator*", "Detected overflow while multiplying values.");
       return Result;
     }
-    Int operator/ (const Int& Other) const noexcept{
-      Int Result;
+    Integer operator/ (const Integer& Other) const noexcept{
+      Integer Result;
       if(Other.value == 0){
         LogError("Number.h", "Int::operator/", "Detected division by zero.");
         return Result;
@@ -506,8 +505,8 @@ class Int{
       Result.value = value / Other.value;
       return Result;
     }
-    Int operator% (const Int& Other) const noexcept{
-      Int Result;
+    Integer operator% (const Integer& Other) const noexcept{
+      Integer Result;
       if(Other.value == 0){
         LogError("Number.h", "Int::operator%", "Detected modulo by zero.");
         return Result;
@@ -515,77 +514,77 @@ class Int{
       Result.value = value % Other.value;
       return Result;
     }
-    Int operator- () const noexcept{
+    Integer operator- () const noexcept{
       if(value == Min){
         LogError("Number.h", "Int::operator-", "Detected overflow while negating value.");
-        return Int(Max);
+        return Integer(Max);
       }
-      return Int(-value);
+      return Integer(-value);
     }
-    Int& operator+= (const Int& Other) noexcept{ return *this = *this + Other; }
-    Int& operator-= (const Int& Other) noexcept{ return *this = *this - Other; }
-    Int& operator*= (const Int& Other) noexcept{ return *this = *this * Other; }
-    Int& operator/= (const Int& Other) noexcept{ return *this = *this / Other; }
-    Int& operator%= (const Int& Other) noexcept{ return *this = *this % Other; }
-    Int& operator++ () noexcept{ return *this = *this + Int(1); }
-    Int operator++ (int) noexcept{ Int Temp = *this; ++(*this); return Temp; }
-    Int& operator-- () noexcept{ return *this = *this - Int(1); }
-    Int operator-- (int) noexcept{ Int Temp = *this; --(*this); return Temp; }
+    Integer& operator+= (const Integer& Other) noexcept{ return *this = *this + Other; }
+    Integer& operator-= (const Integer& Other) noexcept{ return *this = *this - Other; }
+    Integer& operator*= (const Integer& Other) noexcept{ return *this = *this * Other; }
+    Integer& operator/= (const Integer& Other) noexcept{ return *this = *this / Other; }
+    Integer& operator%= (const Integer& Other) noexcept{ return *this = *this % Other; }
+    Integer& operator++ () noexcept{ return *this = *this + Integer(1); }
+    Integer operator++ (int) noexcept{ Integer Temp = *this; ++(*this); return Temp; }
+    Integer& operator-- () noexcept{ return *this = *this - Integer(1); }
+    Integer operator-- (int) noexcept{ Integer Temp = *this; --(*this); return Temp; }
     // --- Bitwise operators ---
-    Int operator& (const Int& Other) const noexcept{ return Int(value & Other.value); }
-    Int operator| (const Int& Other) const noexcept{ return Int(value | Other.value); }
-    Int operator^ (const Int& Other) const noexcept{ return Int(value ^ Other.value); }
-    Int operator~ () const noexcept{ return Int(~value); }
-    Int operator<< (const Int& Shift) const noexcept{
+    Integer operator& (const Integer& Other) const noexcept{ return Integer(value & Other.value); }
+    Integer operator| (const Integer& Other) const noexcept{ return Integer(value | Other.value); }
+    Integer operator^ (const Integer& Other) const noexcept{ return Integer(value ^ Other.value); }
+    Integer operator~ () const noexcept{ return Integer(~value); }
+    Integer operator<< (const Integer& Shift) const noexcept{
       if(Shift.value < 0 || Shift.value >= BitLength){
         LogError("Number.h", "Int::operator<<", "Detected invalid shift amount.");
-        return Int();
+        return Integer();
       }
-      return Int(static_cast<int32_t>(static_cast<uint32_t>(value) << Shift.value));
+      return Integer(static_cast<int32_t>(static_cast<uint32_t>(value) << Shift.value));
     }
-    Int operator>> (const Int& Shift) const noexcept{
+    Integer operator>> (const Integer& Shift) const noexcept{
       if(Shift.value < 0 || Shift.value >= BitLength){
         LogError("Number.h", "Int::operator>>", "Detected invalid shift amount.");
-        return Int();
+        return Integer();
       }
-      return Int(value >> Shift.value);
+      return Integer(value >> Shift.value);
     }
-    Int& operator&= (const Int& Other) noexcept{ return *this = *this & Other; }
-    Int& operator|= (const Int& Other) noexcept{ return *this = *this | Other; }
-    Int& operator^= (const Int& Other) noexcept{ return *this = *this ^ Other; }
-    Int& operator<<= (const Int& Shift) noexcept{ return *this = *this << Shift; }
-    Int& operator>>= (const Int& Shift) noexcept{ return *this = *this >> Shift; }
+    Integer& operator&= (const Integer& Other) noexcept{ return *this = *this & Other; }
+    Integer& operator|= (const Integer& Other) noexcept{ return *this = *this | Other; }
+    Integer& operator^= (const Integer& Other) noexcept{ return *this = *this ^ Other; }
+    Integer& operator<<= (const Integer& Shift) noexcept{ return *this = *this << Shift; }
+    Integer& operator>>= (const Integer& Shift) noexcept{ return *this = *this >> Shift; }
     // --- Comparison operators ---
-    bool operator== (const Int& Other) const noexcept{ return value == Other.value; }
-    bool operator!= (const Int& Other) const noexcept{ return value != Other.value; }
-    bool operator<  (const Int& Other) const noexcept{ return value <  Other.value; }
-    bool operator<= (const Int& Other) const noexcept{ return value <= Other.value; }
-    bool operator>  (const Int& Other) const noexcept{ return value >  Other.value; }
-    bool operator>= (const Int& Other) const noexcept{ return value >= Other.value; }
+    bool operator== (const Integer& Other) const noexcept{ return value == Other.value; }
+    bool operator!= (const Integer& Other) const noexcept{ return value != Other.value; }
+    bool operator<  (const Integer& Other) const noexcept{ return value <  Other.value; }
+    bool operator<= (const Integer& Other) const noexcept{ return value <= Other.value; }
+    bool operator>  (const Integer& Other) const noexcept{ return value >  Other.value; }
+    bool operator>= (const Integer& Other) const noexcept{ return value >= Other.value; }
     // --- Other math ---
     template<typename E, std::enable_if_t<NumberDetail::IsOperand<E>, int> = 0>
-    Int root(const E& Degree) const noexcept{
+    Integer root(const E& Degree) const noexcept{
       if constexpr(NumberDetail::IsIntegerOperand<E>){
         const auto Raw = NumberDetail::RawOf(Degree);
         if(Raw > 0){
           if(value < 0 && Raw % 2 == 0){
             LogError("Number.h", "Int::root", "Detected negative value with even degree while computing root.");
-            return Int();
+            return Integer();
           }
           const uint64_t Magnitude = value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
           const uint64_t Result = NumberDetail::UnsignedRoot(Magnitude, static_cast<uint64_t>(Raw));
-          return Int(static_cast<int64_t>(value < 0 ? 0 - Result : Result));
+          return Integer(static_cast<int64_t>(value < 0 ? 0 - Result : Result));
         }
       }
       using D = NumberDetail::Dependent<Double, E>;
       return Int(D(*this).root(D(Degree)));
     }
     template<typename E, std::enable_if_t<NumberDetail::IsIntegerOperand<E>, int> = 0>
-    Int pow(const E& Exponent) const noexcept{
+    Integer pow(const E& Exponent) const noexcept{
       const auto Raw = NumberDetail::RawOf(Exponent);
       uint64_t Exp = Raw < 0 ? 0 - static_cast<uint64_t>(Raw) : static_cast<uint64_t>(Raw);
-      Int Result = Int(1);
-      Int Current = *this;
+      Integer Result = Integer(1);
+      Integer Current = *this;
       while(Exp > 0){
         if(Exp & 1)
           Result = Result * Current;
@@ -594,7 +593,7 @@ class Int{
           Current = Current * Current;
       }
       if(Raw < 0)
-        return Int(1) / Result;
+        return Integer(1) / Result;
       return Result;
     }
     // --- Casting operators ---
@@ -606,13 +605,13 @@ class Int{
     explicit operator double() const noexcept{ return static_cast<double>(value); }
     explicit operator bool() const noexcept{ return value != 0; }
     // --- Input/Output operators ---
-    friend std::istream& operator>> (std::istream& In, Int& Value) noexcept{
+    friend std::istream& operator>> (std::istream& In, Integer& Value) noexcept{
       int32_t Raw;
       In >> Raw;
-      Value = Int(Raw);
+      Value = Integer(Raw);
       return In;
     }
-    friend std::ostream& operator<< (std::ostream& Out, const Int& Value) noexcept{
+    friend std::ostream& operator<< (std::ostream& Out, const Integer& Value) noexcept{
       Out << Value.value;
       return Out;
     }
