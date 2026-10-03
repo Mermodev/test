@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include "Number.h"
+#include "../Core/Type.h"
 
 class Polynomial{
   private:
