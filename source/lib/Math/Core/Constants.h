@@ -1,15 +1,17 @@
 #pragma once 
 #include "Type.h" 
 
-constexpr Double QuarterPi = 0.78539816339744830962;
-constexpr Double HalfPi = 1.57079632679489661923;
-constexpr Double Pi = 3.1415926535;
-constexpr Double Tau = 6.2831853071;
+const Double Pi = 3.14159265358979323846;
+const Double TwoPi = 6.28318530717958647692;
+const Double HalfPi = 1.57079632679489661923;
+const Double SixthPi = 0.52359877559829887307;
+const Double TanTwelfthPi = 0.26794919243112270647;
+const Double Ln2 = 0.69314718055994530942;
 
-constexpr Double E = 2.7182818284;
-constexpr Double Phi = 1.61803398874989484820;
-constexpr Double Sqrt2 = 1.41421356237309504880;
-constexpr Double Sqrt3 = 1.73205080756887729353;
+const Double E = 2.7182818284;
+const Double Phi = 1.61803398874989484820;
+const Double Sqrt2 = 1.41421356237309504880;
+const Double Sqrt3 = 1.73205080756887729352;
 
-constexpr Double Epsilon = std::numeric_limits<double>::epsilon();
-constexpr Double Infinity = std::numeric_limits<double>::infinity();
+const Double Epsilon = std::numeric_limits<double>::epsilon();
+const Double Infinity = std::numeric_limits<double>::infinity();
