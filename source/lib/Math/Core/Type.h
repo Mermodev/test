@@ -5,6 +5,13 @@
 #include <limits>
 #include <type_traits>
 #include <iostream>
+#include <string>
+#include <vector>
+#include <utility>
+#include <algorithm>
+#include <array>
+
+using namespace std;
 
 class Short;
 class Integer;
@@ -17,7 +24,7 @@ namespace NumberDetail{
   template<typename T, typename = void>
   struct IsNumberImpl : std::false_type {};
   template<typename T>
-  struct IsNumberImpl<T, std::void_t<typename T::NumberTag>> : std::true_type {};
+  struct IsNumberImpl<T, std::void_t<typename T::numberTag>> : std::true_type {};
   template<typename T>
   inline constexpr bool IsNumber = IsNumberImpl<T>::value;
   // Standard type -> number type it corresponds to.
@@ -41,7 +48,7 @@ namespace NumberDetail{
   template<typename T, typename = void>
   struct IsIntegerOperandImpl : std::false_type {};
   template<typename T>
-  struct IsIntegerOperandImpl<T, std::enable_if_t<IsOperand<T>>> : std::bool_constant<AsNumber<T>::IsInteger> {};
+  struct IsIntegerOperandImpl<T, std::enable_if_t<IsOperand<T>>> : std::bool_constant<AsNumber<T>::isInteger> {};
   template<typename T>
   inline constexpr bool IsIntegerOperand = IsIntegerOperandImpl<T>::value;
   // --- Promotion rules (same as the standard usual arithmetic conversions) ---
@@ -66,7 +73,7 @@ namespace NumberDetail{
   // --- Raw value of a number type or of a standard type ---
   template<typename T>
   constexpr auto RawOf(const T& Value) noexcept{
-    if constexpr(IsNumber<T>) return Value.Raw();
+    if constexpr(IsNumber<T>) return Value.raw();
     else return Value;
   }
   // --- Checked conversion from a standard type ---
@@ -220,28 +227,28 @@ class Short{
     int16_t value = 0;
   public:
     // --- Constant values ---
-    static constexpr int16_t BitLength = 16;
-    static constexpr int16_t Min = -32768;
-    static constexpr int16_t Max = 32767;
-    using NumberTag = void;
-    static constexpr bool IsInteger = true;
+    static constexpr int16_t bitLength = 16;
+    static constexpr int16_t min = -32768;
+    static constexpr int16_t max = 32767;
+    using numberTag = void;
+    static constexpr bool isInteger = true;
     // --- Constructors ---
     constexpr Short() noexcept : value(0) {}
     constexpr Short(int16_t _value) noexcept : value(_value) {}
-    template<typename T, typename = typename T::NumberTag>
+    template<typename T, typename = typename T::numberTag>
     Short(const T& Other) noexcept : value(0){
-      if constexpr(T::IsInteger){
-        value = static_cast<int16_t>(Other.Raw());
-        if(Other.Raw() > Max)
+      if constexpr(T::isInteger){
+        value = static_cast<int16_t>(Other.raw());
+        if(Other.raw() > max)
           LogError("Number.h", "Short(T)", "Detected overflow while converting value.");
-        else if(Other.Raw() < Min)
+        else if(Other.raw() < min)
           LogError("Number.h", "Short(T)", "Detected underflow while converting value.");
       } else {
-        const auto Floored = std::floor(Other.Raw());
+        const auto Floored = std::floor(Other.raw());
         value = static_cast<int16_t>(Floored);
-        if(Floored > static_cast<decltype(Floored)>(Max))
+        if(Floored > static_cast<decltype(Floored)>(max))
           LogError("Number.h", "Short(T)", "Detected overflow while converting value.");
-        else if(Floored < static_cast<decltype(Floored)>(Min))
+        else if(Floored < static_cast<decltype(Floored)>(min))
           LogError("Number.h", "Short(T)", "Detected underflow while converting value.");
       }
     }
@@ -256,7 +263,7 @@ class Short{
         LogError("Number.h", "Short(T)", "Detected invalid value while converting value.");
     }
     // --- Accessors ---
-    constexpr int16_t Raw() const noexcept{ return value; }
+    constexpr int16_t raw() const noexcept{ return value; }
     // --- Arithmetic operators ---
     Short operator+ (const Short& Other) const noexcept{
       Short Result;
@@ -285,7 +292,7 @@ class Short{
     Short operator* (const Short& Other) const noexcept{
       Short Result;
       Result.value = static_cast<int16_t>(value * Other.value);
-      if(value == Min && Other.value == -1)
+      if(value == min && Other.value == -1)
         LogError("Number.h", "Short::operator*", "Detected overflow while multiplying values.");
       else if(value != 0 && Other.value != 0 && Result.value / Other.value != value)
         LogError("Number.h", "Short::operator*", "Detected overflow while multiplying values.");
@@ -297,7 +304,7 @@ class Short{
         LogError("Number.h", "Short::operator/", "Detected division by zero.");
         return Result;
       }
-      if(value == Min && Other.value == -1){
+      if(value == min && Other.value == -1){
         LogError("Number.h", "Short::operator/", "Detected overflow while dividing values.");
         return Result;
       }
@@ -314,9 +321,9 @@ class Short{
       return Result;
     }
     Short operator- () const noexcept{
-      if(value == Min){
+      if(value == min){
         LogError("Number.h", "Short::operator-", "Detected overflow while negating value.");
-        return Short(Max);
+        return Short(max);
       }
       return Short(static_cast<int16_t>(-value));
     }
@@ -335,14 +342,14 @@ class Short{
     Short operator^ (const Short& Other) const noexcept{ return Short(static_cast<int16_t>(value ^ Other.value)); }
     Short operator~ () const noexcept{ return Short(static_cast<int16_t>(~value)); }
     Short operator<< (const Short& Shift) const noexcept{
-      if(Shift.value < 0 || Shift.value >= BitLength){
+      if(Shift.value < 0 || Shift.value >= bitLength){
         LogError("Number.h", "Short::operator<<", "Detected invalid shift amount.");
         return Short();
       }
       return Short(static_cast<int16_t>(value << Shift.value));
     }
     Short operator>> (const Short& Shift) const noexcept{
-      if(Shift.value < 0 || Shift.value >= BitLength){
+      if(Shift.value < 0 || Shift.value >= bitLength){
         LogError("Number.h", "Short::operator>>", "Detected invalid shift amount.");
         return Short();
       }
@@ -421,28 +428,28 @@ class Integer{
     int32_t value = 0;
   public:
     // --- Constant values ---
-    static constexpr int32_t BitLength = 32;
-    static constexpr int32_t Min = INT32_MIN;
-    static constexpr int32_t Max = INT32_MAX;
-    using NumberTag = void;
-    static constexpr bool IsInteger = true;
+    static constexpr int32_t bitLength = 32;
+    static constexpr int32_t min = INT32_MIN;
+    static constexpr int32_t max = INT32_MAX;
+    using numberTag = void;
+    static constexpr bool isInteger = true;
     // --- Constructors ---
     constexpr Integer() noexcept : value(0) {}
     constexpr Integer(int32_t _value) noexcept : value(_value) {}
-    template<typename T, typename = typename T::NumberTag>
+    template<typename T, typename = typename T::numberTag>
     Integer(const T& Other) noexcept : value(0){
-      if constexpr(T::IsInteger){
-        value = static_cast<int32_t>(Other.Raw());
-        if(Other.Raw() > Max)
+      if constexpr(T::isInteger){
+        value = static_cast<int32_t>(Other.raw());
+        if(Other.raw() > max)
           LogError("Number.h", "Int(T)", "Detected overflow while converting value.");
-        else if(Other.Raw() < Min)
+        else if(Other.raw() < min)
           LogError("Number.h", "Int(T)", "Detected underflow while converting value.");
       } else {
-        const auto Floored = std::floor(Other.Raw());
+        const auto Floored = std::floor(Other.raw());
         value = static_cast<int32_t>(Floored);
-        if(Floored > static_cast<decltype(Floored)>(Max))
+        if(Floored > static_cast<decltype(Floored)>(max))
           LogError("Number.h", "Int(T)", "Detected overflow while converting value.");
-        else if(Floored < static_cast<decltype(Floored)>(Min))
+        else if(Floored < static_cast<decltype(Floored)>(min))
           LogError("Number.h", "Int(T)", "Detected underflow while converting value.");
       }
     }
@@ -457,7 +464,7 @@ class Integer{
         LogError("Number.h", "Int(T)", "Detected invalid value while converting value.");
     }
     // --- Accessors ---
-    constexpr int32_t Raw() const noexcept{ return value; }
+    constexpr int32_t raw() const noexcept{ return value; }
     // --- Arithmetic operators ---
     Integer operator+ (const Integer& Other) const noexcept{
       Integer Result;
@@ -486,7 +493,7 @@ class Integer{
     Integer operator* (const Integer& Other) const noexcept{
       Integer Result;
       Result.value = static_cast<int32_t>(static_cast<uint32_t>(value) * static_cast<uint32_t>(Other.value));
-      if(value == Min && Other.value == -1)
+      if(value == min && Other.value == -1)
         LogError("Number.h", "Int::operator*", "Detected overflow while multiplying values.");
       else if(value != 0 && Other.value != 0 && Result.value / Other.value != value)
         LogError("Number.h", "Int::operator*", "Detected overflow while multiplying values.");
@@ -498,7 +505,7 @@ class Integer{
         LogError("Number.h", "Int::operator/", "Detected division by zero.");
         return Result;
       }
-      if(value == Min && Other.value == -1){
+      if(value == min && Other.value == -1){
         LogError("Number.h", "Int::operator/", "Detected overflow while dividing values.");
         return Result;
       }
@@ -515,9 +522,9 @@ class Integer{
       return Result;
     }
     Integer operator- () const noexcept{
-      if(value == Min){
+      if(value == min){
         LogError("Number.h", "Int::operator-", "Detected overflow while negating value.");
-        return Integer(Max);
+        return Integer(max);
       }
       return Integer(-value);
     }
@@ -536,14 +543,14 @@ class Integer{
     Integer operator^ (const Integer& Other) const noexcept{ return Integer(value ^ Other.value); }
     Integer operator~ () const noexcept{ return Integer(~value); }
     Integer operator<< (const Integer& Shift) const noexcept{
-      if(Shift.value < 0 || Shift.value >= BitLength){
+      if(Shift.value < 0 || Shift.value >= bitLength){
         LogError("Number.h", "Int::operator<<", "Detected invalid shift amount.");
         return Integer();
       }
       return Integer(static_cast<int32_t>(static_cast<uint32_t>(value) << Shift.value));
     }
     Integer operator>> (const Integer& Shift) const noexcept{
-      if(Shift.value < 0 || Shift.value >= BitLength){
+      if(Shift.value < 0 || Shift.value >= bitLength){
         LogError("Number.h", "Int::operator>>", "Detected invalid shift amount.");
         return Integer();
       }
@@ -622,24 +629,24 @@ class Long{
     int64_t value = 0;
   public:
     // --- Constant values ---
-    static constexpr int64_t BitLength = 64;
-    static constexpr int64_t Min = INT64_MIN;
-    static constexpr int64_t Max = INT64_MAX;
-    using NumberTag = void;
-    static constexpr bool IsInteger = true;
+    static constexpr int64_t bitLength = 64;
+    static constexpr int64_t min = INT64_MIN;
+    static constexpr int64_t max = INT64_MAX;
+    using numberTag = void;
+    static constexpr bool isInteger = true;
     // --- Constructors ---
     constexpr Long() noexcept : value(0) {}
     constexpr Long(int64_t _value) noexcept : value(_value) {}
-    template<typename T, typename = typename T::NumberTag>
+    template<typename T, typename = typename T::numberTag>
     Long(const T& Other) noexcept : value(0){
-      if constexpr(T::IsInteger){
-        value = static_cast<int64_t>(Other.Raw());
+      if constexpr(T::isInteger){
+        value = static_cast<int64_t>(Other.raw());
       } else {
-        const auto Floored = std::floor(Other.Raw());
+        const auto Floored = std::floor(Other.raw());
         value = static_cast<int64_t>(Floored);
-        if(Floored > static_cast<decltype(Floored)>(Max))
+        if(Floored > static_cast<decltype(Floored)>(max))
           LogError("Number.h", "Long(T)", "Detected overflow while converting value.");
-        else if(Floored < static_cast<decltype(Floored)>(Min))
+        else if(Floored < static_cast<decltype(Floored)>(min))
           LogError("Number.h", "Long(T)", "Detected underflow while converting value.");
       }
     }
@@ -654,7 +661,7 @@ class Long{
         LogError("Number.h", "Long(T)", "Detected invalid value while converting value.");
     }
     // --- Accessors ---
-    constexpr int64_t Raw() const noexcept{ return value; }
+    constexpr int64_t raw() const noexcept{ return value; }
     // --- Arithmetic operators ---
     Long operator+ (const Long& Other) const noexcept{
       Long Result;
@@ -683,7 +690,7 @@ class Long{
     Long operator* (const Long& Other) const noexcept{
       Long Result;
       Result.value = static_cast<int64_t>(static_cast<uint64_t>(value) * static_cast<uint64_t>(Other.value));
-      if(value == Min && Other.value == -1)
+      if(value == min && Other.value == -1)
         LogError("Number.h", "Long::operator*", "Detected overflow while multiplying values.");
       else if(value != 0 && Other.value != 0 && Result.value / Other.value != value)
         LogError("Number.h", "Long::operator*", "Detected overflow while multiplying values.");
@@ -695,7 +702,7 @@ class Long{
         LogError("Number.h", "Long::operator/", "Detected division by zero.");
         return Result;
       }
-      if(value == Min && Other.value == -1){
+      if(value == min && Other.value == -1){
         LogError("Number.h", "Long::operator/", "Detected overflow while dividing values.");
         return Result;
       }
@@ -712,9 +719,9 @@ class Long{
       return Result;
     }
     Long operator- () const noexcept{
-      if(value == Min){
+      if(value == min){
         LogError("Number.h", "Long::operator-", "Detected overflow while negating value.");
-        return Long(Max);
+        return Long(max);
       }
       return Long(-value);
     }
@@ -733,14 +740,14 @@ class Long{
     Long operator^ (const Long& Other) const noexcept{ return Long(value ^ Other.value); }
     Long operator~ () const noexcept{ return Long(~value); }
     Long operator<< (const Long& Shift) const noexcept{
-      if(Shift.value < 0 || Shift.value >= BitLength){
+      if(Shift.value < 0 || Shift.value >= bitLength){
         LogError("Number.h", "Long::operator<<", "Detected invalid shift amount.");
         return Long();
       }
       return Long(static_cast<int64_t>(static_cast<uint64_t>(value) << Shift.value));
     }
     Long operator>> (const Long& Shift) const noexcept{
-      if(Shift.value < 0 || Shift.value >= BitLength){
+      if(Shift.value < 0 || Shift.value >= bitLength){
         LogError("Number.h", "Long::operator>>", "Detected invalid shift amount.");
         return Long();
       }
@@ -819,23 +826,23 @@ class Float{
     float value = 0.0f;
   public:
     // --- Constant values ---
-    static constexpr int16_t BitLength = 32;
-    static constexpr float Min = -std::numeric_limits<float>::max();
-    static constexpr float Max = std::numeric_limits<float>::max();
-    using NumberTag = void;
-    static constexpr bool IsInteger = false;
+    static constexpr int16_t bitLength = 32;
+    static constexpr float min = -std::numeric_limits<float>::max();
+    static constexpr float max = std::numeric_limits<float>::max();
+    using numberTag = void;
+    static constexpr bool isInteger = false;
     // --- Constructors ---
     constexpr Float() noexcept : value(0.0f) {}
     constexpr Float(float _value) noexcept : value(_value) {}
-    template<typename T, typename = typename T::NumberTag>
+    template<typename T, typename = typename T::numberTag>
     Float(const T& Other) noexcept : value(0.0f){
-      if constexpr(T::IsInteger){
-        value = static_cast<float>(Other.Raw());
+      if constexpr(T::isInteger){
+        value = static_cast<float>(Other.raw());
       } else {
-        value = static_cast<float>(Other.Raw());
-        if(Other.Raw() > static_cast<double>(Max))
+        value = static_cast<float>(Other.raw());
+        if(Other.raw() > static_cast<double>(max))
           LogError("Number.h", "Float(T)", "Detected overflow while converting value.");
-        else if(Other.Raw() < static_cast<double>(Min))
+        else if(Other.raw() < static_cast<double>(min))
           LogError("Number.h", "Float(T)", "Detected underflow while converting value.");
       }
     }
@@ -850,7 +857,7 @@ class Float{
         LogError("Number.h", "Float(T)", "Detected invalid value while converting value.");
     }
     // --- Accessors ---
-    constexpr float Raw() const noexcept{ return value; }
+    constexpr float raw() const noexcept{ return value; }
     // --- Arithmetic operators ---
     Float operator+ (const Float& Other) const noexcept{ return Float(value + Other.value); }
     Float operator- (const Float& Other) const noexcept{ return Float(value - Other.value); }
@@ -932,18 +939,18 @@ class Double{
     double value = 0.0;
   public:
     // --- Constant values ---
-    static constexpr int16_t BitLength = 64;
-    static constexpr double Min = -std::numeric_limits<double>::max();
-    static constexpr double Max = std::numeric_limits<double>::max();
-    using NumberTag = void;
-    static constexpr bool IsInteger = false;
+    static constexpr int16_t bitLength = 64;
+    static constexpr double min = -std::numeric_limits<double>::max();
+    static constexpr double max = std::numeric_limits<double>::max();
+    using numberTag = void;
+    static constexpr bool isInteger = false;
     // --- Constructors ---
     constexpr Double() noexcept : value(0.0) {}
     constexpr Double(double _value) noexcept : value(_value) {}
-    template<typename T, typename = typename T::NumberTag>
-    Double(const T& Other) noexcept : value(static_cast<double>(Other.Raw())) {}
+    template<typename T, typename = typename T::numberTag>
+    Double(const T& Other) noexcept : value(static_cast<double>(Other.raw())) {}
     // --- Accessors ---
-    constexpr double Raw() const noexcept{ return value; }
+    constexpr double raw() const noexcept{ return value; }
     // --- Arithmetic operators ---
     Double operator+ (const Double& Other) const noexcept{ return Double(value + Other.value); }
     Double operator- (const Double& Other) const noexcept{ return Double(value - Other.value); }

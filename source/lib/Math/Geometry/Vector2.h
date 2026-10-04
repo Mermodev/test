@@ -2,12 +2,23 @@
 #include "../Core/Core.h"
 
 struct Vector2{
+  // --- Data ---
   Double x, y;
 
+  // --- Constructors ---
   Vector2() : x(0), y(0) {}
   Vector2(Double _x, Double _y) : x(_x), y(_y) {}
   Vector2(pair<Double, Double> _in) : x(_in.first), y(_in.second) {}
 
+  static Vector2 fromAngle(Double Radians){
+    return Vector2(Cos(Radians), Sin(Radians));
+  }
+
+  static Vector2 fromAngle(const Degree& Angle){
+    return fromAngle(Angle.radians);
+  }
+
+  // --- Arithmetic operators ---
   Vector2 operator+ (const Vector2& Other) const{
     return Vector2(x + Other.x, y + Other.y);
   }
@@ -44,6 +55,21 @@ struct Vector2{
     return *this;
   }
 
+  Vector2& operator*= (Double Scalar){
+    x *= Scalar;
+    y *= Scalar;
+    return *this;
+  }
+
+  Vector2& operator/= (Double Scalar){
+    return *this = *this / Scalar;
+  }
+
+  friend Vector2 operator* (Double Scalar, const Vector2& Value){
+    return Value * Scalar;
+  }
+
+  // --- Comparison operators ---
   bool operator== (const Vector2& Other) const{
     return x == Other.x && y == Other.y;
   }
@@ -52,6 +78,15 @@ struct Vector2{
     return x != Other.x || y != Other.y;
   }
 
+  bool approxEquals(const Vector2& Other, Double Tol = GeometryEpsilon) const{
+    return Equal(x, Other.x, Tol) && Equal(y, Other.y, Tol);
+  }
+
+  bool isZero(Double Tol = GeometryEpsilon) const{
+    return IsZero(x, Tol) && IsZero(y, Tol);
+  }
+
+  // --- Length ---
   Double lengthSquared() const{
     return x * x + y * y;
   }
@@ -70,6 +105,27 @@ struct Vector2{
     y /= Length;
   }
 
+  Vector2 normalized() const{
+    Vector2 Result = *this;
+    Result.normalize();
+    return Result;
+  }
+
+  Vector2 scaledTo(Double NewLength) const{
+    return normalized() * NewLength;
+  }
+
+  Vector2 clampedLength(Double MaxLength) const{
+    if(MaxLength < 0){
+      LogError("Vector2.h", "Vector2::clampedLength", "Maximum length must not be negative.");
+      return *this;
+    }
+    if(lengthSquared() <= MaxLength * MaxLength)
+      return *this;
+    return scaledTo(MaxLength);
+  }
+
+  // --- Products ---
   Double dot(const Vector2& Other) const{
     return x * Other.x + y * Other.y;
   }
@@ -78,6 +134,7 @@ struct Vector2{
     return x * Other.y - y * Other.x;
   }
 
+  // --- Distance ---
   Double distanceSquared(const Vector2& Other) const{
     Double Dx = Other.x - x;
     Double Dy = Other.y - y;
@@ -88,6 +145,7 @@ struct Vector2{
     return Sqrt(distanceSquared(Other));
   }
 
+  // --- Rotation ---
   Vector2 perpendicular() const{
     return Vector2(-y, x);
   }
@@ -102,7 +160,7 @@ struct Vector2{
   }
 
   void rotate(const Degree& Angle){
-    rotate(Angle.Radians);
+    rotate(Angle.radians);
   }
 
   Vector2 rotated(Double Radians) const{
@@ -112,7 +170,7 @@ struct Vector2{
   }
 
   Vector2 rotated(const Degree& Angle) const{
-    return rotated(Angle.Radians);
+    return rotated(Angle.radians);
   }
 
   Double angle() const{
@@ -123,6 +181,7 @@ struct Vector2{
     return Atan2(cross(Other), dot(Other));
   }
 
+  // --- Projection ---
   Vector2 project(const Vector2& Onto) const{
     Double Denominator = Onto.lengthSquared();
     if(Denominator == 0){
@@ -144,8 +203,20 @@ struct Vector2{
     }
     return *this - Normal * (2.0 * dot(Normal) / Denominator);
   }
+
+  // --- Input/Output operators ---
+  friend istream& operator>> (istream& In, Vector2& Value){
+    In >> Value.x >> Value.y;
+    return In;
+  }
+
+  friend ostream& operator<< (ostream& Out, const Vector2& Value){
+    Out << Value.x << " " << Value.y;
+    return Out;
+  }
 };
 
+// --- Free functions ---
 inline Vector2 Normalized(Vector2 In){
   In.normalize();
   return In;
@@ -157,8 +228,16 @@ inline Vector2 Rotated(Vector2 In, Double Radians){
 }
 
 inline Vector2 Rotated(Vector2 In, const Degree& Angle){
-  In.rotate(Angle.Radians);
+  In.rotate(Angle.radians);
   return In;
+}
+
+inline Double Dot(const Vector2& A, const Vector2& B){
+  return A.dot(B);
+}
+
+inline Double Cross(const Vector2& A, const Vector2& B){
+  return A.cross(B);
 }
 
 inline Vector2 Min(const Vector2& A, const Vector2& B){

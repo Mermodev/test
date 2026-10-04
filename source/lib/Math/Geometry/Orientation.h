@@ -9,46 +9,38 @@ enum class Direction{
   CounterClockwise
 };
 
+// --- Orientation of three points ---
 inline Direction Orientation(const Point&A, const Point&B, const Point&C){
   Double Cross = (B - A).cross(C - A);
-  if(Cross > 0)
+  if(Cross > GeometryEpsilon)
     return Direction::CounterClockwise;
-  else if(Cross < 0)
+  else if(Cross < -GeometryEpsilon)
     return Direction::Clockwise;
   else 
     return Direction::Collinear;
 }
 
 inline bool Collinear(const Point&A, const Point&B, const Point&C){
-  if((B - A).cross(C - A) == 0)
-    return true;
-  return false;
+  return Orientation(A, B, C) == Direction::Collinear;
 }
 
 inline bool LeftOf(const Point&A, const Point&B, const Point&C){
-  if((B - A).cross(C - A) > 0)
-    return true;
-  return false;
+  return Orientation(A, B, C) == Direction::CounterClockwise;
 }
 
 inline bool RightOf(const Point&A, const Point&B, const Point&C){
-  if((B - A).cross(C - A) < 0)
-    return true;
-  return false;
+  return Orientation(A, B, C) == Direction::Clockwise;
 }
 
+// --- Sides of a line ---
 inline bool SameSide(const Point&A, const Point&B, const Point&C, const Point&D){
   Double Cross1 = (B - A).cross(C - A);
   Double Cross2 = (B - A).cross(D - A);
-  if((Cross1 > 0 && Cross2 > 0) || (Cross1 < 0 && Cross2 < 0))
-    return true;
-  return false;
+  return (Cross1 > GeometryEpsilon && Cross2 > GeometryEpsilon) || (Cross1 < -GeometryEpsilon && Cross2 < -GeometryEpsilon);
 }
 
 inline bool OppositeSide(const Point&A, const Point&B, const Point&C, const Point&D){
   Double Cross1 = (B - A).cross(C - A);
   Double Cross2 = (B - A).cross(D - A);
-  if((Cross1 > 0 && Cross2 < 0) || (Cross1 < 0 && Cross2 > 0))
-    return true;
-  return false;
+  return (Cross1 > GeometryEpsilon && Cross2 < -GeometryEpsilon) || (Cross1 < -GeometryEpsilon && Cross2 > GeometryEpsilon);
 }

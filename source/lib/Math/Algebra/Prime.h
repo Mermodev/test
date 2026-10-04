@@ -4,6 +4,7 @@
 #include "Modular.h"
 #include "Integer.h"
 
+// --- Primality testing ---
 inline bool IsPrime(Integer In){
   Long N = In;
   if(N < 2)
@@ -81,6 +82,7 @@ inline bool IsPrime(Long In){
   return true;
 }
 
+// --- Factorization (Integer) ---
 inline Integer FindFactor(Integer N){
   if(N < 4 || IsPrime(N)){
     LogError("Prime.h", "FindFactor(Integer)", "Argument must be a composite number.");
@@ -167,6 +169,7 @@ inline vector<Short> PrimeFactors(Short In){
   return Out;
 }
 
+// --- Factorization (Long) ---
 inline Long FindFactor(Long N){
   if(N < 4 || IsPrime(N)){
     LogError("Prime.h", "FindFactor(Long)", "Argument must be a composite number.");

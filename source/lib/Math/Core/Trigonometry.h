@@ -1,26 +1,29 @@
 #pragma once
 #include "Type.h"
 #include "Constants.h"
+#include "Number.h"
 
+// --- Angle units ---
 struct Degree{
-  Double Radians;
-  Double Numeric;
+  Double radians;
+  Double numeric;
 };
 
 inline Degree MakeDegree(Double Numeric){
   Degree Out;
-  Out.Numeric = Numeric;
-  Out.Radians = Numeric * Pi / 180.0;
+  Out.numeric = Numeric;
+  Out.radians = Numeric * Pi / 180.0;
   return Out;
 }
 
 inline Degree FromRadians(Double Radians){
   Degree Out;
-  Out.Radians = Radians;
-  Out.Numeric = Radians * 180.0 / Pi;
+  Out.radians = Radians;
+  Out.numeric = Radians * 180.0 / Pi;
   return Out;
 }
 
+// --- Helpers ---
 inline Double TrigAbs(Double X){
   return X < 0 ? -X : X;
 }
@@ -34,6 +37,7 @@ inline Double MakeInf(){
   return Big * 10.0;
 }
 
+// --- Angle reduction ---
 inline Double ReduceAngle(Double X){
   if(X != X || TrigAbs(X) > 9e18){
     LogError("Trigonometry.h", "ReduceAngle(Double)", "Detected invalid or too large angle.");
@@ -48,6 +52,7 @@ inline Double ReduceAngle(Double X){
   return X;
 }
 
+// --- Roots, exponentials and logarithms ---
 inline Double Sqrt(Double X){
   if(X != X || X < 0){
     LogError("Trigonometry.h", "Sqrt(Double)", "Detected negative or invalid value while computing square root.");
@@ -128,6 +133,7 @@ inline Double Log(Double X){
   return 2.0 * Sum + Double(K) * Ln2;
 }
 
+// --- Trigonometric functions ---
 inline Double Sin(Double X){
   X = ReduceAngle(X);
   if(X > HalfPi)
@@ -178,29 +184,30 @@ inline Double Cot(Double X){
 }
 
 inline Double Sin(const Degree& In){
-  return Sin(In.Radians);
+  return Sin(In.radians);
 }
 
 inline Double Cos(const Degree& In){
-  return Cos(In.Radians);
+  return Cos(In.radians);
 }
 
 inline Double Tan(const Degree& In){
-  return Tan(In.Radians);
+  return Tan(In.radians);
 }
 
 inline Double Sec(const Degree& In){
-  return Sec(In.Radians);
+  return Sec(In.radians);
 }
 
 inline Double Csc(const Degree& In){
-  return Csc(In.Radians);
+  return Csc(In.radians);
 }
 
 inline Double Cot(const Degree& In){
-  return Cot(In.Radians);
+  return Cot(In.radians);
 }
 
+// --- Inverse trigonometric functions ---
 inline Double Atan(Double X){
   if(X != X)
     return X;
@@ -263,6 +270,7 @@ inline Double Acos(Double X){
   return Atan2(Sqrt(1.0 - X * X), X);
 }
 
+// --- Hyperbolic functions ---
 inline Double Sinh(Double X){
   if(TrigAbs(X) < 1e-4)
     return X + X * X * X / 6.0;
@@ -320,4 +328,48 @@ inline Double Atanh(Double X){
   if(TrigAbs(X) < 1e-4)
     return X + X * X * X / 3.0;
   return 0.5 * Log((1.0 + X) / (1.0 - X));
+}
+
+// --- Extra functions ---
+inline Double Hypot(Double X, Double Y){
+  X = TrigAbs(X);
+  Y = TrigAbs(Y);
+  if(X < Y){
+    Double Temp = X;
+    X = Y;
+    Y = Temp;
+  }
+  if(X == 0)
+    return 0;
+  Double Ratio = Y / X;
+  return X * Sqrt(1.0 + Ratio * Ratio);
+}
+
+inline Double Log2(Double X){
+  return Log(X) * InvLn2;
+}
+
+inline Double Log10(Double X){
+  return Log(X) * InvLn10;
+}
+
+inline Double Pow(Double Base, Double Exponent){
+  if(Exponent == 0)
+    return 1;
+  if(Base == 0){
+    if(Exponent < 0){
+      LogError("Trigonometry.h", "Pow(Double, Double)", "Zero cannot be raised to a negative power.");
+      return MakeInf();
+    }
+    return 0;
+  }
+  if(Base < 0){
+    if(Exponent == Floor(Exponent) && TrigAbs(Exponent) < 9e15){
+      Double Magnitude = Exp(Exponent * Log(-Base));
+      return (Long(Exponent) % 2 == 0) ? Magnitude : -Magnitude;
+    }
+    LogError("Trigonometry.h", "Pow(Double, Double)", "Negative base requires an integer exponent.");
+    return MakeNan();
+  }
+  return Exp(Exponent * Log(Base));
 }

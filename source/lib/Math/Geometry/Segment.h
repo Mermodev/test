@@ -3,82 +3,114 @@
 #include "Ray.h"
 
 struct Segment{
-  Point A, B;
+  // --- Data ---
+  Point a, b;
+
+  // --- Constructors ---
   Segment() {}
-  Segment(Point _A, Point _B) : A(_A), B(_B) {}
+  Segment(Point _a, Point _b) : a(_a), b(_b) {}
 
-  Vector2 Direction() const{
-    return B - A;
+  // --- Properties ---
+  Vector2 direction() const{
+    return b - a;
   }
-  Double Length() const{
-    return A.distance(B);
+  Double length() const{
+    return a.distance(b);
   }
-  Point Center() const{
-    return Midpoint(A, B);
+  Double lengthSquared() const{
+    return a.distanceSquared(b);
   }
-  Line ToLine() const{
-    return Line(A, B);
+  Point center() const{
+    return Midpoint(a, b);
   }
-  Ray ToRay() const{
-    return Ray(A, B - A);
+  Vector2 normal() const{
+    return direction().perpendicular().normalized();
+  }
+  Point at(Double Time) const{
+    return a + direction() * Time;
+  }
+  Point closestPoint(const Point&P) const{
+    Double Denominator = lengthSquared();
+    if(Denominator == 0)
+      return a;
+    Double Time = (P - a).dot(direction()) / Denominator;
+    return at(Clamp(Time, Double(0), Double(1)));
+  }
+  Double distance(const Point&P) const{
+    return closestPoint(P).distance(P);
+  }
+  bool contains(const Point&P, Double Tol = GeometryEpsilon) const{
+    return distance(P) <= Tol;
   }
 
+  // --- Conversions ---
+  Line toLine() const{
+    return Line(a, b);
+  }
+  Ray toRay() const{
+    return Ray(a, b - a);
+  }
+
+  // --- Translation ---
   Segment operator+ (const Vector2&Offset) const{
-    return Segment(A + Offset, B + Offset);
+    return Segment(a + Offset, b + Offset);
   }
   Segment operator- (const Vector2&Offset) const{
-    return Segment(A - Offset, B - Offset);
+    return Segment(a - Offset, b - Offset);
   }
   Segment& operator+= (const Vector2&Offset){
-    A += Offset;
-    B += Offset;
+    a += Offset;
+    b += Offset;
     return *this;
   }
   Segment& operator-= (const Vector2&Offset){
-    A -= Offset;
-    B -= Offset;
+    a -= Offset;
+    b -= Offset;
     return *this;
   }
 
-  void Rotate(const Point&Pivot, Double Radians){
-    A.Rotate(Pivot, Radians);
-    B.Rotate(Pivot, Radians);
+  // --- Rotation ---
+  void rotate(const Point&Pivot, Double Radians){
+    a.rotate(Pivot, Radians);
+    b.rotate(Pivot, Radians);
   }
-  void Rotate(const Point&Pivot, const Degree&Angle){
-    Rotate(Pivot, Angle.Radians);
+  void rotate(const Point&Pivot, const Degree&Angle){
+    rotate(Pivot, Angle.radians);
   }
-  void Rotate(Double Radians){
-    Rotate(A, Radians);
+  void rotate(Double Radians){
+    rotate(a, Radians);
   }
-  void Rotate(const Degree&Angle){
-    Rotate(A, Angle.Radians);
+  void rotate(const Degree&Angle){
+    rotate(a, Angle.radians);
   }
 
+  // --- Comparison operators ---
   bool operator== (const Segment&Other) const{
-    if(A.distance(Other.A) <= Epsilon && B.distance(Other.B) <= Epsilon) return true;
-    return A.distance(Other.B) <= Epsilon && B.distance(Other.A) <= Epsilon;
+    if(a.distance(Other.a) <= GeometryEpsilon && b.distance(Other.b) <= GeometryEpsilon) return true;
+    return a.distance(Other.b) <= GeometryEpsilon && b.distance(Other.a) <= GeometryEpsilon;
   }
   bool operator!= (const Segment&Other) const{
     return !(*this == Other);
   }
 };
 
+// --- Free functions ---
 inline Segment Rotate(Segment Input, Double Radians){
-  Input.Rotate(Radians);
+  Input.rotate(Radians);
   return Input;
 }
 
 inline Segment Rotate(Segment Input, const Degree&Angle){
-  Input.Rotate(Angle);
+  Input.rotate(Angle);
   return Input;
 }
 
 inline Segment RotateOrigin(Segment Input, const Point&Origin, Double Radians){
-  Input.Rotate(Origin, Radians);
+  Input.rotate(Origin, Radians);
   return Input;
 }
 
 inline Segment RotateOrigin(Segment Input, const Point&Origin, const Degree&Angle){
-  Input.Rotate(Origin, Angle);
+  Input.rotate(Origin, Angle);
   return Input;
 }
