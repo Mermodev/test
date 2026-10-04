@@ -6,6 +6,7 @@ struct Vector2{
 
   Vector2() : x(0), y(0) {}
   Vector2(Double _x, Double _y) : x(_x), y(_y) {}
+  Vector2(pair<Double, Double> _in) : x(_in.first), y(_in.second) {}
 
   Vector2 operator+ (const Vector2& Other) const{
     return Vector2(x + Other.x, y + Other.y);
