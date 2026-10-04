@@ -577,7 +577,7 @@ class Integer{
         }
       }
       using D = NumberDetail::Dependent<Double, E>;
-      return Int(D(*this).root(D(Degree)));
+      return Integer(D(*this).root(D(Degree)));
     }
     template<typename E, std::enable_if_t<NumberDetail::IsIntegerOperand<E>, int> = 0>
     Integer pow(const E& Exponent) const noexcept{

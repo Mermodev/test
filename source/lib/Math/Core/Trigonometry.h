@@ -26,8 +26,7 @@ inline Double TrigAbs(Double X){
 }
 
 inline Double MakeNan(){
-  Double Zero = 0.0;
-  return Zero / Zero;
+  return Double(std::numeric_limits<double>::quiet_NaN());
 }
 
 inline Double MakeInf(){
@@ -36,8 +35,10 @@ inline Double MakeInf(){
 }
 
 inline Double ReduceAngle(Double X){
-  if(X != X || TrigAbs(X) > 9e18)
+  if(X != X || TrigAbs(X) > 9e18){
+    LogError("Trigonometry.h", "ReduceAngle(Double)", "Detected invalid or too large angle.");
     return MakeNan();
+  }
   Long K = Long(X / TwoPi);
   X -= Double(K) * TwoPi;
   if(X > Pi)
@@ -48,8 +49,10 @@ inline Double ReduceAngle(Double X){
 }
 
 inline Double Sqrt(Double X){
-  if(X != X || X < 0)
+  if(X != X || X < 0){
+    LogError("Trigonometry.h", "Sqrt(Double)", "Detected negative or invalid value while computing square root.");
     return MakeNan();
+  }
   if(X == 0)
     return 0;
   Double G = X > 1 ? X : 1;
@@ -65,10 +68,14 @@ inline Double Sqrt(Double X){
 inline Double Exp(Double X){
   if(X != X)
     return X;
-  if(X > 709.78)
+  if(X > 709.78){
+    LogError("Trigonometry.h", "Exp(Double)", "Detected overflow while computing exponent.");
     return MakeInf();
-  if(X < -745.0)
+  }
+  if(X < -745.0){
+    LogError("Trigonometry.h", "Exp(Double)", "Detected underflow while computing exponent.");
     return 0;
+  }
   Long K = Long(X / Ln2 + (X < 0 ? -0.5 : 0.5));
   Double R = X - Double(K) * Ln2;
   Double Term = 1;
@@ -89,10 +96,14 @@ inline Double Exp(Double X){
 }
 
 inline Double Log(Double X){
-  if(X != X || X < 0)
+  if(X != X || X < 0){
+    LogError("Trigonometry.h", "Log(Double)", "Detected negative or invalid value while computing logarithm.");
     return MakeNan();
-  if(X == 0)
+  }
+  if(X == 0){
+    LogError("Trigonometry.h", "Log(Double)", "Detected zero while computing logarithm.");
     return -MakeInf();
+  }
   Long K = 0;
   while(X >= 2.0){
     X *= 0.5;
@@ -237,14 +248,18 @@ inline Double Atan2(Double Y, Double X){
 }
 
 inline Double Asin(Double X){
-  if(X != X || X > 1.0 || X < -1.0)
+  if(X != X || X > 1.0 || X < -1.0){
+    LogError("Trigonometry.h", "Asin(Double)", "Argument must be in range [-1, 1].");
     return MakeNan();
+  }
   return Atan2(X, Sqrt(1.0 - X * X));
 }
 
 inline Double Acos(Double X){
-  if(X != X || X > 1.0 || X < -1.0)
+  if(X != X || X > 1.0 || X < -1.0){
+    LogError("Trigonometry.h", "Acos(Double)", "Argument must be in range [-1, 1].");
     return MakeNan();
+  }
   return Atan2(Sqrt(1.0 - X * X), X);
 }
 
@@ -282,18 +297,26 @@ inline Double Asinh(Double X){
 }
 
 inline Double Acosh(Double X){
-  if(X != X || X < 1.0)
+  if(X != X || X < 1.0){
+    LogError("Trigonometry.h", "Acosh(Double)", "Argument must be at least 1.");
     return MakeNan();
+  }
   return Log(X + Sqrt(X * X - 1.0));
 }
 
 inline Double Atanh(Double X){
-  if(X != X || X > 1.0 || X < -1.0)
+  if(X != X || X > 1.0 || X < -1.0){
+    LogError("Trigonometry.h", "Atanh(Double)", "Argument must be in range [-1, 1].");
     return MakeNan();
-  if(X == 1.0)
+  }
+  if(X == 1.0){
+    LogError("Trigonometry.h", "Atanh(Double)", "Detected overflow at positive boundary.");
     return MakeInf();
-  if(X == -1.0)
+  }
+  if(X == -1.0){
+    LogError("Trigonometry.h", "Atanh(Double)", "Detected underflow at negative boundary.");
     return -MakeInf();
+  }
   if(TrigAbs(X) < 1e-4)
     return X + X * X * X / 3.0;
   return 0.5 * Log((1.0 + X) / (1.0 - X));

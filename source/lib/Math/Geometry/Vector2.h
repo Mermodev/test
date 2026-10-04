@@ -20,6 +20,10 @@ struct Vector2{
   }
 
   Vector2 operator/ (Double Scalar) const{
+    if(Scalar == 0){
+      LogError("Vector2.h", "Vector2::operator/", "Detected division by zero.");
+      return Vector2();
+    }
     return Vector2(x / Scalar, y / Scalar);
   }
 
@@ -57,8 +61,10 @@ struct Vector2{
 
   void normalize(){
     Double Length = length();
-    if(Length == 0)
+    if(Length == 0){
+      LogError("Vector2.h", "Vector2::normalize", "Cannot normalize a zero-length vector.");
       return;
+    }
     x /= Length;
     y /= Length;
   }
@@ -118,8 +124,10 @@ struct Vector2{
 
   Vector2 project(const Vector2& Onto) const{
     Double Denominator = Onto.lengthSquared();
-    if(Denominator == 0)
+    if(Denominator == 0){
+      LogError("Vector2.h", "Vector2::project", "Cannot project onto a zero-length vector.");
       return Vector2();
+    }
     return Onto * (dot(Onto) / Denominator);
   }
 
@@ -129,8 +137,10 @@ struct Vector2{
 
   Vector2 reflect(const Vector2& Normal) const{
     Double Denominator = Normal.lengthSquared();
-    if(Denominator == 0)
+    if(Denominator == 0){
+      LogError("Vector2.h", "Vector2::reflect", "Cannot reflect over a zero-length normal.");
       return *this;
+    }
     return *this - Normal * (2.0 * dot(Normal) / Denominator);
   }
 };

@@ -3,6 +3,10 @@
 
 template<typename T>
 T Modulo(T Num, T Mod){
+  if(Mod <= 0){
+    LogError("Modular.h", "Modulo(T, T)", "Modulus must be a positive number.");
+    return T(0);
+  }
   T Out = Num % Mod;
   if(Out < 0)
     Out += Mod;
@@ -38,7 +42,7 @@ T SafeModMul(T Num1, T Num2, T Mod){
   if(Num1 == 0 || Num2 == 0)
     return 0;
   if(Num1 < Num2.Max / Num2)
-    return (Num1 * Num2) / Mod;
+    return (Num1 * Num2) % Mod;
   T Out = 0;
   while(Num2 > 0){
     if(Num2 & 1)
@@ -51,6 +55,10 @@ T SafeModMul(T Num1, T Num2, T Mod){
 
 template<typename T>
 T ModPow(T Base, T Exponent, T Mod){
+  if(Exponent < 0){
+    LogError("Modular.h", "ModPow(T, T, T)", "Exponent must not be negative.");
+    return T(0);
+  }
   T Out = Modulo(T(1), Mod);
   Base = Modulo(Base, Mod);
   while(Exponent > 0){
@@ -64,12 +72,17 @@ T ModPow(T Base, T Exponent, T Mod){
 
 template<typename T>
 T SafeModPow(T Base, T Exponent, T Mod){
+  if(Exponent < 0){
+    LogError("Modular.h", "SafeModPow(T, T, T)", "Exponent must not be negative.");
+    return T(0);
+  }
   T Out = Modulo(T(1), Mod);
   Base = Modulo(Base, Mod);
   while(Exponent > 0){
     if(Exponent & 1)
       Out = SafeModMul(Out, Base, Mod);
     Base = SafeModMul(Base, Base, Mod);
+    Exponent >>= 1;
   }
   return Out;
 }

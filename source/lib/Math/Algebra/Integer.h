@@ -3,6 +3,10 @@
 
 template<typename T>
 T Gcd(T In1, T In2){
+  if(In1 <= 0 || In2 <= 0){
+    LogError("Integer.h", "Gcd(T, T)", "Arguments must be positive numbers.");
+    return -1;
+  }
   if(In1 == In2)
     return In1;
   if(In1 < In2)
@@ -12,6 +16,9 @@ T Gcd(T In1, T In2){
 
 template<typename T>
 T Lcm(T&In1, T&In2){
+  if(In1 <= 0 || In2 <= 0){
+    LogError("Integer.h", "Lcm(T, T)", "Arguments must be positive numbers.");
+  }
   T Out = In1 / Gcd(In1, In2);
   return Out * In2;
 }

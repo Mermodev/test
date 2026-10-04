@@ -24,6 +24,10 @@ inline T Max(const T&In1, const T&In2){
 
 template<typename T>
 inline T Clamp(const T&Val, const T&Low, const T&High){
+  if(Low > High){
+    LogError("Number.h", "Clamp(T, T, T)", "Low bound is greater than high bound.");
+    return Low;
+  }
   return (Val < Low) ? Low : ((Val > High) ? High : Val);
 }
 
