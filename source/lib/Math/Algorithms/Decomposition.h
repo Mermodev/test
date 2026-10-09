@@ -7,6 +7,12 @@
 #include "../Geometry/Geometry.h"
 #include "Triangulation.h"
 
+/**
+ * @brief Returns `vector<Polygon>` of counter clockwise convex pieces covering the polygon. Triangulates and then merges neighbouring pieces while they stay convex (Hertel-Mehlhorn), so the number of pieces is at most 4 times the minimum. Pieces may contain 180 degree vertices.
+ *
+ * @param Vertices Polygon vertices, in order.
+ * @return `vector<Polygon>` of counter clockwise convex pieces covering the polygon. Triangulates and then merges neighbouring pieces while they stay convex (Hertel-Mehlhorn), so the number of pieces is at most 4 times the minimum. Pieces may contain 180 degree vertices.
+ */
 inline vector<Polygon> Decompose(vector<Point> Vertices){
   vector<Polygon> Result;
   int N = Vertices.size();
@@ -80,6 +86,12 @@ inline vector<Polygon> Decompose(vector<Point> Vertices){
   return Result;
 }
 
+/**
+ * @brief Returns `vector<Polygon>` of counter clockwise convex pieces covering the polygon. Triangulates and then merges neighbouring pieces while they stay convex (Hertel-Mehlhorn), so the number of pieces is at most 4 times the minimum. Pieces may contain 180 degree vertices.
+ *
+ * @param Input The `Input` argument.
+ * @return `vector<Polygon>` of counter clockwise convex pieces covering the polygon. Triangulates and then merges neighbouring pieces while they stay convex (Hertel-Mehlhorn), so the number of pieces is at most 4 times the minimum. Pieces may contain 180 degree vertices.
+ */
 inline vector<Polygon> Decompose(Polygon Input){
   return Decompose(Input.vertices);
 }

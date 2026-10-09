@@ -132,17 +132,38 @@ namespace GeometryDetail{
 }
 
 // --- Line, ray and segment against line, ray and segment ---
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param First First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Second Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, typename B, std::enable_if_t<GeometryDetail::IsLinear<A> && GeometryDetail::IsLinear<B>, int> = 0>
 bool Intersects(const A& First, const B& Second){
   return GeometryDetail::LinearIntersect(GeometryDetail::ToLinear(First), GeometryDetail::ToLinear(Second)).first;
 }
 
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param First First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Second Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, typename B, std::enable_if_t<GeometryDetail::IsLinear<A> && GeometryDetail::IsLinear<B>, int> = 0>
 vector<Point> Intersection(const A& First, const B& Second){
   return GeometryDetail::LinearIntersect(GeometryDetail::ToLinear(First), GeometryDetail::ToLinear(Second)).second;
 }
 
 // --- Line, ray and segment against circle ---
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Shape First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Round Second argument.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 vector<Point> Intersection(const A& Shape, const Circle& Round){
   GeometryDetail::Linear L = GeometryDetail::ToLinear(Shape);
@@ -152,22 +173,50 @@ vector<Point> Intersection(const A& Shape, const Circle& Round){
   return Points;
 }
 
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Round First argument.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 vector<Point> Intersection(const Circle& Round, const A& Shape){
   return Intersection(Shape, Round);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Shape First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Round Second argument.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 bool Intersects(const A& Shape, const Circle& Round){
   return !GeometryDetail::CircleRoots(GeometryDetail::ToLinear(Shape), Round.center, Round.radius).empty();
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Round First argument.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 bool Intersects(const Circle& Round, const A& Shape){
   return Intersects(Shape, Round);
 }
 
 // --- Line, ray and segment against ellipse ---
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Shape First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Round Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 vector<Point> Intersection(const A& Shape, const Ellipse& Round){
   GeometryDetail::Linear L = GeometryDetail::ToLinear(Shape);
@@ -177,22 +226,50 @@ vector<Point> Intersection(const A& Shape, const Ellipse& Round){
   return Points;
 }
 
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Round First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 vector<Point> Intersection(const Ellipse& Round, const A& Shape){
   return Intersection(Shape, Round);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Shape First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Round Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 bool Intersects(const A& Shape, const Ellipse& Round){
   return !GeometryDetail::EllipseRoots(GeometryDetail::ToLinear(Shape), Round).empty();
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Round First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 bool Intersects(const Ellipse& Round, const A& Shape){
   return Intersects(Shape, Round);
 }
 
 // --- Line, ray and segment against arc ---
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Shape First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Curve Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 vector<Point> Intersection(const A& Shape, const Arc& Curve){
   GeometryDetail::Linear L = GeometryDetail::ToLinear(Shape);
@@ -205,22 +282,50 @@ vector<Point> Intersection(const A& Shape, const Arc& Curve){
   return Points;
 }
 
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Curve First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 vector<Point> Intersection(const Arc& Curve, const A& Shape){
   return Intersection(Shape, Curve);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Shape First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Curve Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 bool Intersects(const A& Shape, const Arc& Curve){
   return !Intersection(Shape, Curve).empty();
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Curve First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, std::enable_if_t<GeometryDetail::IsLinear<A>, int> = 0>
 bool Intersects(const Arc& Curve, const A& Shape){
   return Intersects(Shape, Curve);
 }
 
 // --- Circle against circle ---
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param First First argument.
+ * @param Second Second argument.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 inline vector<Point> Intersection(const Circle& First, const Circle& Second){
   vector<Point> Points;
   Vector2 Between = Second.center - First.center;
@@ -242,24 +347,59 @@ inline vector<Point> Intersection(const Circle& First, const Circle& Second){
   return Points;
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param First First argument.
+ * @param Second Second argument.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 inline bool Intersects(const Circle& First, const Circle& Second){
   return First.center.distance(Second.center) <= First.radius + Second.radius + GeometryEpsilon;
 }
 
 // --- Circle against AABB ---
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Round First argument.
+ * @param Box Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 inline bool Intersects(const Circle& Round, const AABB& Box){
   return Box.distance(Round.center) <= Round.radius + GeometryEpsilon;
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Box First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Round Second argument.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 inline bool Intersects(const AABB& Box, const Circle& Round){
   return Intersects(Round, Box);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param First First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Second Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 inline bool Intersects(const AABB& First, const AABB& Second){
   return First.overlaps(Second);
 }
 
 // --- Line, ray and segment against polygons ---
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Shape First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Poly Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, typename P, std::enable_if_t<GeometryDetail::IsLinear<A> && GeometryDetail::IsPolygonal<P>, int> = 0>
 vector<Point> Intersection(const A& Shape, const P& Poly){
   Polygon Outline = GeometryDetail::ToPolygon(Poly);
@@ -271,11 +411,25 @@ vector<Point> Intersection(const A& Shape, const P& Poly){
   return Points;
 }
 
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Poly First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename A, typename P, std::enable_if_t<GeometryDetail::IsLinear<A> && GeometryDetail::IsPolygonal<P>, int> = 0>
 vector<Point> Intersection(const P& Poly, const A& Shape){
   return Intersection(Shape, Poly);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Shape First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Poly Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, typename P, std::enable_if_t<GeometryDetail::IsLinear<A> && GeometryDetail::IsPolygonal<P>, int> = 0>
 bool Intersects(const A& Shape, const P& Poly){
   if(!Intersection(Shape, Poly).empty())
@@ -286,12 +440,26 @@ bool Intersects(const A& Shape, const P& Poly){
   return GeometryDetail::ToPolygon(Poly).contains(L.origin + L.direction * L.tMin);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Poly First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename A, typename P, std::enable_if_t<GeometryDetail::IsLinear<A> && GeometryDetail::IsPolygonal<P>, int> = 0>
 bool Intersects(const P& Poly, const A& Shape){
   return Intersects(Shape, Poly);
 }
 
 // --- Circle against polygons ---
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Round First argument.
+ * @param Poly Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename P, std::enable_if_t<GeometryDetail::IsPolygonal<P>, int> = 0>
 vector<Point> Intersection(const Circle& Round, const P& Poly){
   Polygon Outline = GeometryDetail::ToPolygon(Poly);
@@ -302,22 +470,50 @@ vector<Point> Intersection(const Circle& Round, const P& Poly){
   return Points;
 }
 
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param Poly First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Round Second argument.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename P, std::enable_if_t<GeometryDetail::IsPolygonal<P>, int> = 0>
 vector<Point> Intersection(const P& Poly, const Circle& Round){
   return Intersection(Round, Poly);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Round First argument.
+ * @param Poly Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename P, std::enable_if_t<GeometryDetail::IsPolygonal<P> && !std::is_same_v<P, AABB>, int> = 0>
 bool Intersects(const Circle& Round, const P& Poly){
   return GeometryDetail::ToPolygon(Poly).distance(Round.center) <= Round.radius + GeometryEpsilon;
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Poly First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Round Second argument.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename P, std::enable_if_t<GeometryDetail::IsPolygonal<P> && !std::is_same_v<P, AABB>, int> = 0>
 bool Intersects(const P& Poly, const Circle& Round){
   return Intersects(Round, Poly);
 }
 
 // --- Polygons against polygons ---
+/**
+ * @brief Returns `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ *
+ * @param First First argument. Accepted types: Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc.
+ * @param Second Second argument. Accepted types: same list.
+ * @return `vector<Point>` of the points where the outlines cross. A collinear overlap gives its end points. Supported pairs: Line/Ray/Segment with each other, with Circle, Ellipse, Arc, and AABB/Rectangle/Triangle/Polygon; Circle with Circle and with AABB/Rectangle/Triangle/Polygon; polygonal shapes with each other.
+ */
 template<typename P, typename Q, std::enable_if_t<GeometryDetail::IsPolygonal<P> && GeometryDetail::IsPolygonal<Q>, int> = 0>
 vector<Point> Intersection(const P& First, const Q& Second){
   Polygon A = GeometryDetail::ToPolygon(First);
@@ -330,6 +526,13 @@ vector<Point> Intersection(const P& First, const Q& Second){
   return Points;
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param First First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param Second Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename P, typename Q, std::enable_if_t<GeometryDetail::IsPolygonal<P> && GeometryDetail::IsPolygonal<Q> && !(std::is_same_v<P, AABB> && std::is_same_v<Q, AABB>), int> = 0>
 bool Intersects(const P& First, const Q& Second){
   Polygon A = GeometryDetail::ToPolygon(First);
@@ -344,16 +547,37 @@ bool Intersects(const P& First, const Q& Second){
 }
 
 // --- Point against shapes with an inside ---
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param P First argument.
+ * @param Shape Second argument. Accepted types: same list.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename S, std::enable_if_t<GeometryDetail::HasContains<S>, int> = 0>
 bool Intersects(const Point& P, const S& Shape){
   return Shape.contains(P);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param Shape First argument. Accepted types: Point, Line, Ray, Segment, Circle, AABB, Rectangle, Triangle, Polygon, Ellipse, Arc, Sector.
+ * @param P Second argument.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 template<typename S, std::enable_if_t<GeometryDetail::HasContains<S>, int> = 0>
 bool Intersects(const S& Shape, const Point& P){
   return Shape.contains(P);
 }
 
+/**
+ * @brief Returns true if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ *
+ * @param First First argument.
+ * @param Second Second argument.
+ * @return `true` if the shapes touch. Filled shapes count as solid, so containment counts as touching. Supported pairs are the ones from `Intersection`, plus AABB with AABB, AABB with Circle and Point with any shape that has `contains`.
+ */
 inline bool Intersects(const Point& First, const Point& Second){
   return First.approxEquals(Second);
 }

@@ -6,6 +6,12 @@
 #include "Prime.h"
 
 // --- Factorials ---
+/**
+ * @brief Returns N!. Errors on negative N and overflow.
+ *
+ * @param N Number of elements (N). Accepted types: Integral.
+ * @return N!. Errors on negative N and overflow.
+ */
 template<typename T>
 T Factorial(T N){
   static_assert(NumberDetail::IsNumber<T> && T::isInteger, "Factorial works only on Short, Integer and Long.");
@@ -24,6 +30,13 @@ T Factorial(T N){
   return T(decltype(N.raw())(Out));
 }
 
+/**
+ * @brief Returns N! modulo Mod.
+ *
+ * @param N Number of elements (N). Accepted types: Integral.
+ * @param Mod Modulus. Accepted types: Integral.
+ * @return N! modulo Mod.
+ */
 template<typename T>
 T FactorialMod(T N, T Mod){
   if(N < 0){
@@ -37,6 +50,13 @@ T FactorialMod(T N, T Mod){
 }
 
 // --- Choosing ---
+/**
+ * @brief Returns N choose K. Errors on negative arguments and overflow.
+ *
+ * @param N Number of elements (N). Accepted types: Integral.
+ * @param K Selection size (K). Accepted types: Integral.
+ * @return N choose K. Errors on negative arguments and overflow.
+ */
 template<typename T>
 T Binomial(T N, T K){
   static_assert(NumberDetail::IsNumber<T> && T::isInteger, "Binomial works only on Short, Integer and Long.");
@@ -64,6 +84,14 @@ T Binomial(T N, T K){
 }
 
 // Lucas theorem, the modulus must be a prime number.
+/**
+ * @brief Returns N choose K modulo a prime Mod (Lucas theorem).
+ *
+ * @param N Number of elements (N). Accepted types: Integral.
+ * @param K Selection size (K). Accepted types: Integral.
+ * @param Mod Modulus. Accepted types: Integral.
+ * @return N choose K modulo a prime Mod (Lucas theorem).
+ */
 template<typename T>
 T BinomialMod(T N, T K, T Mod){
   if(N < 0 || K < 0){
@@ -97,6 +125,12 @@ T BinomialMod(T N, T K, T Mod){
   return Out;
 }
 
+/**
+ * @brief Returns the N-th row of Pascal's triangle.
+ *
+ * @param N Number of elements (N). Accepted types: Integral.
+ * @return The N-th row of Pascal's triangle.
+ */
 template<typename T>
 vector<T> PascalRow(T N){
   vector<T> Out;
@@ -110,6 +144,13 @@ vector<T> PascalRow(T N){
 }
 
 // --- Arrangements ---
+/**
+ * @brief Returns the number of ordered selections of K from N.
+ *
+ * @param N Number of elements (N). Accepted types: Integral.
+ * @param K Selection size (K). Accepted types: Integral.
+ * @return The number of ordered selections of K from N.
+ */
 template<typename T>
 T Permutations(T N, T K){
   static_assert(NumberDetail::IsNumber<T> && T::isInteger, "Permutations works only on Short, Integer and Long.");
@@ -130,6 +171,12 @@ T Permutations(T N, T K){
   return T(decltype(N.raw())(Out));
 }
 
+/**
+ * @brief Returns the N-th Catalan number.
+ *
+ * @param N Number of elements (N). Accepted types: Integral.
+ * @return The N-th Catalan number.
+ */
 template<typename T>
 T Catalan(T N){
   static_assert(NumberDetail::IsNumber<T> && T::isInteger, "Catalan works only on Short, Integer and Long.");
@@ -149,6 +196,12 @@ T Catalan(T N){
 }
 
 // --- Fibonacci (matrix powering) ---
+/**
+ * @brief Returns the N-th Fibonacci number using matrix powering. N must be in [-92, 92].
+ *
+ * @param N Number of elements (N).
+ * @return The N-th Fibonacci number using matrix powering. N must be in [-92, 92].
+ */
 inline Long Fibonacci(Long N){
   if(N == 0)
     return Long(0);
@@ -163,6 +216,13 @@ inline Long Fibonacci(Long N){
   return (Negative && IsEven(Index)) ? -Out : Out;
 }
 
+/**
+ * @brief Returns the N-th Fibonacci number modulo Mod using matrix powering.
+ *
+ * @param N Number of elements (N).
+ * @param Mod Modulus.
+ * @return The N-th Fibonacci number modulo Mod using matrix powering.
+ */
 inline Long FibonacciMod(Long N, Long Mod){
   if(N < 0){
     LogError("Combinatorics.h", "FibonacciMod(Long, Long)", "Index must not be negative.");

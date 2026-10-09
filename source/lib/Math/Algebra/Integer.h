@@ -2,6 +2,13 @@
 #include "../Core/Core.h"
 
 // --- Divisors ---
+/**
+ * @brief Returns the greatest common divisor. Arguments must not be negative.
+ *
+ * @param In1 First argument. Accepted types: Integral.
+ * @param In2 Second argument. Accepted types: Integral.
+ * @return The greatest common divisor. Arguments must not be negative.
+ */
 template<typename T>
 T Gcd(T In1, T In2){
   if(In1 < 0 || In2 < 0){
@@ -16,6 +23,13 @@ T Gcd(T In1, T In2){
   return In1;
 }
 
+/**
+ * @brief Returns the least common multiple. Arguments must be positive.
+ *
+ * @param In1 First argument. Accepted types: Integral.
+ * @param In2 Second argument. Accepted types: Integral.
+ * @return The least common multiple. Arguments must be positive.
+ */
 template<typename T>
 T Lcm(T In1, T In2){
   if(In1 <= 0 || In2 <= 0){
@@ -26,6 +40,13 @@ T Lcm(T In1, T In2){
   return Out * In2;
 }
 
+/**
+ * @brief Returns the pair (x, y) with `In1`*x + `In2`*y = Gcd(`In1`, `In2`).
+ *
+ * @param In1 First argument. Accepted types: Integral.
+ * @param In2 Second argument. Accepted types: Integral.
+ * @return The pair (x, y) with `In1`*x + `In2`*y = Gcd(`In1`, `In2`).
+ */
 template<typename T>
 pair<T, T> ExtendedGcd(T In1, T In2){
   pair<T, T> Out = make_pair(1, 0);
@@ -47,22 +68,46 @@ pair<T, T> ExtendedGcd(T In1, T In2){
 }
 
 // --- Parity ---
+/**
+ * @brief Returns true if `In` is even.
+ *
+ * @param In First argument. Accepted types: Integral.
+ * @return `true` if `In` is even.
+ */
 template<typename T>
 inline bool IsEven(const T&In){
   return (In % 2) == 0;
 }
 
+/**
+ * @brief Returns true if `In` is odd.
+ *
+ * @param In First argument. Accepted types: Integral.
+ * @return `true` if `In` is odd.
+ */
 template<typename T>
 inline bool IsOdd(const T&In){
   return (In % 2) != 0;
 }
 
 // --- Powers of two ---
+/**
+ * @brief Returns true if `In` is a power of two.
+ *
+ * @param In First argument. Accepted types: Integral.
+ * @return `true` if `In` is a power of two.
+ */
 template<typename T>
 inline bool IsPowerOfTwo(const T&In){
   return (In > 0 && (In & (In - 1)) == 0);
 }
 
+/**
+ * @brief Returns the smallest power of two greater than `Num`.
+ *
+ * @param Num First argument. Accepted types: Integral.
+ * @return The smallest power of two greater than `Num`.
+ */
 template<typename T>
 T NextPowerOfTwo(T Num){
   if(Num < 0){
@@ -74,6 +119,12 @@ T NextPowerOfTwo(T Num){
   return Num + 1;
 }
 
+/**
+ * @brief Returns the biggest power of two lower than `Num`.
+ *
+ * @param Num First argument. Accepted types: Integral.
+ * @return The biggest power of two lower than `Num`.
+ */
 template<typename T>
 T PrevPowerOfTwo(T Num){
   if(Num <= 1)
@@ -86,6 +137,12 @@ T PrevPowerOfTwo(T Num){
 }
 
 // --- Bits and roots ---
+/**
+ * @brief Returns the number of set bits.
+ *
+ * @param Num First argument. Accepted types: Integral.
+ * @return The number of set bits.
+ */
 template<typename T>
 inline Integer BitCount(T Num){
   if(Num < 0){
@@ -100,6 +157,12 @@ inline Integer BitCount(T Num){
   return Out;
 }
 
+/**
+ * @brief Returns the integer square root rounded down.
+ *
+ * @param Num First argument. Accepted types: Integral.
+ * @return The integer square root rounded down.
+ */
 template<typename T>
 inline T Isqrt(const T&Num){
   if(Num < 0){

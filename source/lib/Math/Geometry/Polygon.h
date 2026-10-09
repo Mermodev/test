@@ -7,30 +7,72 @@
 #include "Rectangle.h"
 #include "Orientation.h"
 
+/**
+ * @brief Convex or concave polygon, field `vertices`. Can be built from a vertex list, Triangle, AABB or Rectangle.
+ */
 struct Polygon{
   // --- Data ---
   vector<Point> vertices;
 
   // --- Constructors ---
+  /**
+   * @brief Constructs a default Polygon.
+   */
   Polygon() {}
+  /**
+   * @brief Constructs a Polygon from a `vector`.
+   *
+   * @param _vertices Polygon vertices, in order.
+   */
   Polygon(vector<Point> _vertices) : vertices(_vertices){
     if(vertices.size() < 3)
       LogError("Polygon.h", "Polygon(vector<Point>)", "A polygon needs at least 3 vertices.");
   }
+  /**
+   * @brief Constructs a Polygon from a `Triangle`.
+   *
+   * @param Shape The shape.
+   */
   Polygon(const Triangle& Shape) : vertices({Shape.a, Shape.b, Shape.c}) {}
+  /**
+   * @brief Constructs a Polygon from a `AABB`.
+   *
+   * @param Shape The shape.
+   */
   Polygon(const AABB& Shape) : vertices(Shape.corners().begin(), Shape.corners().end()) {}
+  /**
+   * @brief Constructs a Polygon from a `Rectangle`.
+   *
+   * @param Shape The shape.
+   */
   Polygon(const Rectangle& Shape){
     array<Point, 4> C = Shape.corners();
     vertices.assign(C.begin(), C.end());
   }
 
   // --- Accessors ---
+  /**
+   * @brief Size (access the parts).
+   *
+   * @return A value of type `int`.
+   */
   int size() const{
     return int(vertices.size());
   }
+  /**
+   * @brief Is valid (classify the polygon).
+   *
+   * @return `true` if the condition holds, otherwise `false`.
+   */
   bool isValid() const{
     return vertices.size() >= 3;
   }
+  /**
+   * @brief Vertex (access the parts).
+   *
+   * @param Index Zero based index.
+   * @return A value of type `Point`.
+   */
   Point vertex(int Index) const{
     if(Index < 0 || Index >= size()){
       LogError("Polygon.h", "Polygon::vertex(int)", "Index is out of range.");
@@ -38,6 +80,12 @@ struct Polygon{
     }
     return vertices[Index];
   }
+  /**
+   * @brief Edge (access the parts).
+   *
+   * @param Index Zero based index.
+   * @return A value of type `Segment`.
+   */
   Segment edge(int Index) const{
     if(Index < 0 || Index >= size()){
       LogError("Polygon.h", "Polygon::edge(int)", "Index is out of range.");
@@ -47,21 +95,41 @@ struct Polygon{
   }
 
   // --- Measures ---
+  /**
+   * @brief Returns the signed area.
+   *
+   * @return The signed area.
+   */
   Double signedArea() const{
     Double Sum = 0;
     for(int i = 0; i < size(); i++)
       Sum += vertices[i].toVector().cross(vertices[(i + 1) % size()].toVector());
     return Sum / 2;
   }
+  /**
+   * @brief Returns the area.
+   *
+   * @return The area.
+   */
   Double area() const{
     return Abs(signedArea());
   }
+  /**
+   * @brief Returns the perimeter.
+   *
+   * @return The perimeter.
+   */
   Double perimeter() const{
     Double Sum = 0;
     for(int i = 0; i < size(); i++)
       Sum += edge(i).length();
     return Sum;
   }
+  /**
+   * @brief Returns the centroid.
+   *
+   * @return The centroid.
+   */
   Point centroid() const{
     Double Doubled = signedArea() * 2;
     if(Abs(Doubled) <= GeometryEpsilon){
@@ -77,23 +145,44 @@ struct Polygon{
     }
     return Point(X / (3 * Doubled), Y / (3 * Doubled));
   }
+  /**
+   * @brief Returns the bounding AABB.
+   *
+   * @return The bounding AABB.
+   */
   AABB bounds() const{
     return AABB::fromPoints(vertices);
   }
 
   // --- Orientation ---
+  /**
+   * @brief Is counter clockwise (classify the polygon).
+   *
+   * @return `true` if the condition holds, otherwise `false`.
+   */
   bool isCounterClockwise() const{
     return signedArea() > 0;
   }
+  /**
+   * @brief Reverse (change the vertex order).
+   */
   void reverse(){
     std::reverse(vertices.begin(), vertices.end());
   }
+  /**
+   * @brief Make counter clockwise (change the vertex order).
+   */
   void makeCounterClockwise(){
     if(signedArea() < 0)
       reverse();
   }
 
   // --- Shape classification ---
+  /**
+   * @brief Is convex (classify the polygon).
+   *
+   * @return `true` if the condition holds, otherwise `false`.
+   */
   bool isConvex() const{
     if(size() < 3)
       return false;
@@ -108,6 +197,11 @@ struct Polygon{
     return !(HasLeft && HasRight);
   }
   // True when no two edges that are not neighbours touch each other.
+  /**
+   * @brief Is simple (classify the polygon).
+   *
+   * @return `true` if the condition holds, otherwise `false`.
+   */
   bool isSimple() const{
     if(size() < 3)
       return false;
@@ -122,6 +216,13 @@ struct Polygon{
   }
 
   // --- Containment ---
+  /**
+   * @brief Tests if P is on the outline.
+   *
+   * @param P The point to test.
+   * @param Tol Tolerance used for the comparison.
+   * @return `true` if the condition holds, otherwise `false`.
+   */
   bool onBoundary(const Point& P, Double Tol = GeometryEpsilon) const{
     for(int i = 0; i < size(); i++)
       if(edge(i).contains(P, Tol))
@@ -129,6 +230,12 @@ struct Polygon{
     return false;
   }
   // Boundary counts as inside.
+  /**
+   * @brief Tests if P is inside or on the boundary.
+   *
+   * @param P The point to test.
+   * @return `true` if the condition holds, otherwise `false`.
+   */
   bool contains(const Point& P) const{
     if(size() < 3)
       return false;
@@ -145,6 +252,12 @@ struct Polygon{
   }
 
   // --- Closest point ---
+  /**
+   * @brief Returns the closest boundary point.
+   *
+   * @param P The point to test.
+   * @return The closest boundary point.
+   */
   Point closestBoundaryPoint(const Point& P) const{
     if(size() == 0){
       LogError("Polygon.h", "Polygon::closestBoundaryPoint(Point)", "The polygon is empty.");
@@ -158,43 +271,102 @@ struct Polygon{
     }
     return Best;
   }
+  /**
+   * @brief Returns the closest point.
+   *
+   * @param P The point to test.
+   * @return The closest point.
+   */
   Point closestPoint(const Point& P) const{
     return contains(P) ? P : closestBoundaryPoint(P);
   }
+  /**
+   * @brief Returns the distance to the filled polygon.
+   *
+   * @param P The point to test.
+   * @return The distance to the filled polygon.
+   */
   Double distance(const Point& P) const{
     return closestPoint(P).distance(P);
   }
 
   // --- Transformation ---
+  /**
+   * @brief Computes `this + Offset`.
+   *
+   * @param Offset Translation offset.
+   * @return The result of the operation.
+   */
   Polygon operator+ (const Vector2& Offset) const{
     Polygon Out = *this;
     Out += Offset;
     return Out;
   }
+  /**
+   * @brief Computes `this - Offset`.
+   *
+   * @param Offset Translation offset.
+   * @return The result of the operation.
+   */
   Polygon operator- (const Vector2& Offset) const{
     return *this + (-Offset);
   }
+  /**
+   * @brief Computes `this += Offset` in place.
+   *
+   * @param Offset Translation offset.
+   * @return Reference to this object.
+   */
   Polygon& operator+= (const Vector2& Offset){
     for(Point& P : vertices)
       P += Offset;
     return *this;
   }
+  /**
+   * @brief Computes `this -= Offset` in place.
+   *
+   * @param Offset Translation offset.
+   * @return Reference to this object.
+   */
   Polygon& operator-= (const Vector2& Offset){
     return *this += (-Offset);
   }
+  /**
+   * @brief Rotate (transform in place).
+   *
+   * @param Pivot Point to rotate or scale around.
+   * @param Radians Angle (radians, or a `Degree`).
+   */
   void rotate(const Point& Pivot, Double Radians){
     for(Point& P : vertices)
       P.rotate(Pivot, Radians);
   }
+  /**
+   * @brief Rotate (transform in place).
+   *
+   * @param Pivot Point to rotate or scale around.
+   * @param Angle Angle (radians, or a `Degree`).
+   */
   void rotate(const Point& Pivot, const Degree& Angle){
     rotate(Pivot, Angle.radians);
   }
+  /**
+   * @brief Scale (transform in place).
+   *
+   * @param Pivot Point to rotate or scale around.
+   * @param Factor Factor (`Double`).
+   */
   void scale(const Point& Pivot, Double Factor){
     for(Point& P : vertices)
       P = Pivot + (P - Pivot) * Factor;
   }
 
   // --- Triangulation helper (fan, valid only for convex polygons) ---
+  /**
+   * @brief Returns a triangle fan (convex polygons only).
+   *
+   * @return A triangle fan (convex polygons only).
+   */
   vector<Triangle> fan() const{
     vector<Triangle> Out;
     if(!isConvex()){
@@ -207,6 +379,12 @@ struct Polygon{
   }
 
   // --- Comparison operators ---
+  /**
+   * @brief Tests `this == Other`.
+   *
+   * @param Other The other object.
+   * @return `true` if the condition holds, otherwise `false`.
+   */
   bool operator== (const Polygon& Other) const{
     if(size() != Other.size())
       return false;
@@ -215,12 +393,25 @@ struct Polygon{
         return false;
     return true;
   }
+  /**
+   * @brief Tests `this != Other`.
+   *
+   * @param Other The other object.
+   * @return `true` if the condition holds, otherwise `false`.
+   */
   bool operator!= (const Polygon& Other) const{
     return !(*this == Other);
   }
 
   private:
     // --- Internal helpers ---
+    /**
+     * @brief Helper function (segments touch).
+     *
+     * @param First The `First` argument.
+     * @param Second The `Second` argument.
+     * @return `true` if the condition holds, otherwise `false`.
+     */
     static bool segmentsTouch(const Segment& First, const Segment& Second){
       Direction O1 = Orientation(First.a, First.b, Second.a);
       Direction O2 = Orientation(First.a, First.b, Second.b);

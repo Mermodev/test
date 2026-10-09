@@ -3,6 +3,12 @@
 #include "../Geometry/Geometry.h"
 #include "AngularSort.h"
 
+/**
+ * @brief Returns the convex hull as a clockwise Polygon. Angular sort around the mean of the points, then one stack scan, O(N log N). Points lying on a hull edge are dropped. Fewer than 3 points are returned as they are, and collinear input gives the two extreme points.
+ *
+ * @param Vertices Polygon vertices, in order.
+ * @return The convex hull as a clockwise Polygon. Angular sort around the mean of the points, then one stack scan, O(N log N). Points lying on a hull edge are dropped. Fewer than 3 points are returned as they are, and collinear input gives the two extreme points.
+ */
 inline Polygon ConvexHull(vector<Point> Vertices){
   int N = Vertices.size();
   if(N < 3)
@@ -42,6 +48,12 @@ inline Polygon ConvexHull(vector<Point> Vertices){
   return Polygon(Stack);
 }
 
+/**
+ * @brief Returns the convex hull as a clockwise Polygon. Angular sort around the mean of the points, then one stack scan, O(N log N). Points lying on a hull edge are dropped. Fewer than 3 points are returned as they are, and collinear input gives the two extreme points.
+ *
+ * @param Input The `Input` argument.
+ * @return The convex hull as a clockwise Polygon. Angular sort around the mean of the points, then one stack scan, O(N log N). Points lying on a hull edge are dropped. Fewer than 3 points are returned as they are, and collinear input gives the two extreme points.
+ */
 inline Polygon ConvexHull(Polygon Input){
   return ConvexHull(Input.vertices);
 }

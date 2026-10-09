@@ -5,6 +5,12 @@
 #include "../Core/Core.h"
 #include "../Geometry/Geometry.h"
 
+/**
+ * @brief Returns `vector<array<int, 3>>` of vertex index triples for a counter clockwise vertex list. Used by `Triangulate` and `Decompose`.
+ *
+ * @param V Polygon vertices, in order.
+ * @return `vector<array<int, 3>>` of vertex index triples for a counter clockwise vertex list. Used by `Triangulate` and `Decompose`.
+ */
 inline vector<array<int, 3>> TriangulateIndices(vector<Point>&V){
   int N = V.size();
   vector<array<int, 3>> Result;
@@ -72,6 +78,12 @@ inline vector<array<int, 3>> TriangulateIndices(vector<Point>&V){
   return Result;
 }
 
+/**
+ * @brief Returns `vector<Triangle>` of counter clockwise triangles covering the polygon (ear clipping, O(N^2) worst case). Errors on polygons that are not simple and returns the triangles found so far.
+ *
+ * @param Vertices Polygon vertices, in order.
+ * @return `vector<Triangle>` of counter clockwise triangles covering the polygon (ear clipping, O(N^2) worst case). Errors on polygons that are not simple and returns the triangles found so far.
+ */
 inline vector<Triangle> Triangulate(vector<Point> Vertices){
   vector<Triangle> Result;
   if(Vertices.size() < 3)
@@ -83,6 +95,12 @@ inline vector<Triangle> Triangulate(vector<Point> Vertices){
   return Result;
 }
 
+/**
+ * @brief Returns `vector<Triangle>` of counter clockwise triangles covering the polygon (ear clipping, O(N^2) worst case). Errors on polygons that are not simple and returns the triangles found so far.
+ *
+ * @param Input The `Input` argument.
+ * @return `vector<Triangle>` of counter clockwise triangles covering the polygon (ear clipping, O(N^2) worst case). Errors on polygons that are not simple and returns the triangles found so far.
+ */
 inline vector<Triangle> Triangulate(Polygon Input){
   return Triangulate(Input.vertices);
 }

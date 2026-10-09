@@ -4,6 +4,13 @@
 #include "../Core/Core.h"
 #include "../Geometry/Geometry.h"  
 
+/**
+ * @brief Returns the vertices sorted clockwise by angle around Origin, starting from straight up. Points at the same angle are ordered nearest first. The returned points keep their original coordinates. Runs in O(N log N).
+ *
+ * @param Origin Origin point.
+ * @param Vertices Polygon vertices, in order.
+ * @return The vertices sorted clockwise by angle around Origin, starting from straight up. Points at the same angle are ordered nearest first. The returned points keep their original coordinates. Runs in O(N log N).
+ */
 inline vector<Point> AngularSort(Point Origin, vector<Point> Vertices){
   Vector2 MoveOrigin = Origin.coordinates();
   sort(Vertices.begin(), Vertices.end(), [&](Point A, Point B){
@@ -16,6 +23,12 @@ inline vector<Point> AngularSort(Point Origin, vector<Point> Vertices){
   return Vertices;
 }
 
+/**
+ * @brief Returns the vertices of the polygon sorted like the previous overload, around the centroid of the polygon.
+ *
+ * @param Vertices Input (`Polygon`).
+ * @return The vertices of the polygon sorted like the previous overload, around the centroid of the polygon.
+ */
 inline vector<Point> AngularSort(vector<Point> Vertices){
   sort(Vertices.begin(), Vertices.end(), [&](Point A, Point B){
     Double ValA = 3 * A.x.sign() + A.y.sign();
@@ -25,10 +38,21 @@ inline vector<Point> AngularSort(vector<Point> Vertices){
   return Vertices;
 }
 
+/**
+ * @brief Returns the vertices of the polygon sorted like the previous overload, around the centroid of the polygon.
+ *
+ * @param Input Input (`Polygon`).
+ * @return The vertices of the polygon sorted like the previous overload, around the centroid of the polygon.
+ */
 inline vector<Point> AngularSort(Polygon Input){
   return AngularSort(Input.centroid(), Input.vertices);
 }
 
+/**
+ * @brief Sorts the vertices of the polygon in place, around its centroid.
+ *
+ * @param Input Input (`Polygon&`).
+ */
 inline void InPlaceAngularSort(Polygon&Input){
   Input.vertices = AngularSort(Input);
 }

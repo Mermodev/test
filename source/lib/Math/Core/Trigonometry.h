@@ -4,11 +4,20 @@
 #include "Number.h"
 
 // --- Angle units ---
+/**
+ * @brief Angle holding both units. Fields: `radians`, `numeric` (degrees). Created with `MakeDegree` or `FromRadians`.
+ */
 struct Degree{
   Double radians;
   Double numeric;
 };
 
+/**
+ * @brief Returns a Degree built from degrees.
+ *
+ * @param Numeric Angle in degrees.
+ * @return A Degree built from degrees.
+ */
 inline Degree MakeDegree(Double Numeric){
   Degree Out;
   Out.numeric = Numeric;
@@ -16,6 +25,12 @@ inline Degree MakeDegree(Double Numeric){
   return Out;
 }
 
+/**
+ * @brief Returns a Degree built from radians.
+ *
+ * @param Radians Angle in radians.
+ * @return A Degree built from radians.
+ */
 inline Degree FromRadians(Double Radians){
   Degree Out;
   Out.radians = Radians;
@@ -24,20 +39,42 @@ inline Degree FromRadians(Double Radians){
 }
 
 // --- Helpers ---
+/**
+ * @brief Helper function (trig abs).
+ *
+ * @param X X coordinate or value.
+ * @return A value of type `Double`.
+ */
 inline Double TrigAbs(Double X){
   return X < 0 ? -X : X;
 }
 
+/**
+ * @brief Helper function (make nan).
+ *
+ * @return A value of type `Double`.
+ */
 inline Double MakeNan(){
   return Double(std::numeric_limits<double>::quiet_NaN());
 }
 
+/**
+ * @brief Helper function (make inf).
+ *
+ * @return A value of type `Double`.
+ */
 inline Double MakeInf(){
   Double Big = 1e308;
   return Big * 10.0;
 }
 
 // --- Angle reduction ---
+/**
+ * @brief Returns the angle moved into [-Pi, Pi].
+ *
+ * @param X Angle in radians.
+ * @return The angle moved into [-Pi, Pi].
+ */
 inline Double ReduceAngle(Double X){
   if(X != X || TrigAbs(X) > 9e18){
     LogError("Trigonometry.h", "ReduceAngle(Double)", "Detected invalid or too large angle.");
@@ -53,6 +90,12 @@ inline Double ReduceAngle(Double X){
 }
 
 // --- Roots, exponentials and logarithms ---
+/**
+ * @brief Returns the square root. Argument must not be negative.
+ *
+ * @param X First argument.
+ * @return The square root. Argument must not be negative.
+ */
 inline Double Sqrt(Double X){
   if(X != X || X < 0){
     LogError("Trigonometry.h", "Sqrt(Double)", "Detected negative or invalid value while computing square root.");
@@ -70,6 +113,12 @@ inline Double Sqrt(Double X){
   return G;
 }
 
+/**
+ * @brief Returns e to the power `X`.
+ *
+ * @param X First argument.
+ * @return E to the power `X`.
+ */
 inline Double Exp(Double X){
   if(X != X)
     return X;
@@ -100,6 +149,12 @@ inline Double Exp(Double X){
   return Sum;
 }
 
+/**
+ * @brief Returns the natural logarithm. Argument must be positive.
+ *
+ * @param X First argument.
+ * @return The natural logarithm. Argument must be positive.
+ */
 inline Double Log(Double X){
   if(X != X || X < 0){
     LogError("Trigonometry.h", "Log(Double)", "Detected negative or invalid value while computing logarithm.");
@@ -134,6 +189,12 @@ inline Double Log(Double X){
 }
 
 // --- Trigonometric functions ---
+/**
+ * @brief Returns the sine.
+ *
+ * @param X First argument.
+ * @return The sine.
+ */
 inline Double Sin(Double X){
   X = ReduceAngle(X);
   if(X > HalfPi)
@@ -150,6 +211,12 @@ inline Double Sin(Double X){
   return Sum;
 }
 
+/**
+ * @brief Returns the cosine.
+ *
+ * @param X First argument.
+ * @return The cosine.
+ */
 inline Double Cos(Double X){
   X = TrigAbs(ReduceAngle(X));
   Double Sign = 1;
@@ -167,47 +234,113 @@ inline Double Cos(Double X){
   return Sign * Sum;
 }
 
+/**
+ * @brief Returns the tangent.
+ *
+ * @param X First argument.
+ * @return The tangent.
+ */
 inline Double Tan(Double X){
   return Sin(X) / Cos(X);
 }
 
+/**
+ * @brief Returns the secant.
+ *
+ * @param X First argument.
+ * @return The secant.
+ */
 inline Double Sec(Double X){
   return 1.0 / Cos(X);
 }
 
+/**
+ * @brief Returns the cosecant.
+ *
+ * @param X First argument.
+ * @return The cosecant.
+ */
 inline Double Csc(Double X){
   return 1.0 / Sin(X);
 }
 
+/**
+ * @brief Returns the cotangent.
+ *
+ * @param X First argument.
+ * @return The cotangent.
+ */
 inline Double Cot(Double X){
   return Cos(X) / Sin(X);
 }
 
+/**
+ * @brief Returns the sine.
+ *
+ * @param In First argument.
+ * @return The sine.
+ */
 inline Double Sin(const Degree& In){
   return Sin(In.radians);
 }
 
+/**
+ * @brief Returns the cosine.
+ *
+ * @param In First argument.
+ * @return The cosine.
+ */
 inline Double Cos(const Degree& In){
   return Cos(In.radians);
 }
 
+/**
+ * @brief Returns the tangent.
+ *
+ * @param In First argument.
+ * @return The tangent.
+ */
 inline Double Tan(const Degree& In){
   return Tan(In.radians);
 }
 
+/**
+ * @brief Returns the secant.
+ *
+ * @param In First argument.
+ * @return The secant.
+ */
 inline Double Sec(const Degree& In){
   return Sec(In.radians);
 }
 
+/**
+ * @brief Returns the cosecant.
+ *
+ * @param In First argument.
+ * @return The cosecant.
+ */
 inline Double Csc(const Degree& In){
   return Csc(In.radians);
 }
 
+/**
+ * @brief Returns the cotangent.
+ *
+ * @param In First argument.
+ * @return The cotangent.
+ */
 inline Double Cot(const Degree& In){
   return Cot(In.radians);
 }
 
 // --- Inverse trigonometric functions ---
+/**
+ * @brief Returns the arc tangent in radians.
+ *
+ * @param X First argument.
+ * @return The arc tangent in radians.
+ */
 inline Double Atan(Double X){
   if(X != X)
     return X;
@@ -239,6 +372,13 @@ inline Double Atan(Double X){
   return Sign * Out;
 }
 
+/**
+ * @brief Returns the angle of the point (X, Y) in range [-Pi, Pi].
+ *
+ * @param Y Y coordinate or value.
+ * @param X X coordinate or value.
+ * @return The angle of the point (X, Y) in range [-Pi, Pi].
+ */
 inline Double Atan2(Double Y, Double X){
   if(X > 0)
     return Atan(Y / X);
@@ -254,6 +394,12 @@ inline Double Atan2(Double Y, Double X){
   return 0;
 }
 
+/**
+ * @brief Returns the arc sine in radians. Argument must be in [-1, 1].
+ *
+ * @param X First argument.
+ * @return The arc sine in radians. Argument must be in [-1, 1].
+ */
 inline Double Asin(Double X){
   if(X != X || X > 1.0 || X < -1.0){
     LogError("Trigonometry.h", "Asin(Double)", "Argument must be in range [-1, 1].");
@@ -262,6 +408,12 @@ inline Double Asin(Double X){
   return Atan2(X, Sqrt(1.0 - X * X));
 }
 
+/**
+ * @brief Returns the arc cosine in radians. Argument must be in [-1, 1].
+ *
+ * @param X First argument.
+ * @return The arc cosine in radians. Argument must be in [-1, 1].
+ */
 inline Double Acos(Double X){
   if(X != X || X > 1.0 || X < -1.0){
     LogError("Trigonometry.h", "Acos(Double)", "Argument must be in range [-1, 1].");
@@ -271,16 +423,34 @@ inline Double Acos(Double X){
 }
 
 // --- Hyperbolic functions ---
+/**
+ * @brief Returns the hyperbolic sine.
+ *
+ * @param X First argument.
+ * @return The hyperbolic sine.
+ */
 inline Double Sinh(Double X){
   if(TrigAbs(X) < 1e-4)
     return X + X * X * X / 6.0;
   return 0.5 * (Exp(X) - Exp(-X));
 }
 
+/**
+ * @brief Returns the hyperbolic cosine.
+ *
+ * @param X First argument.
+ * @return The hyperbolic cosine.
+ */
 inline Double Cosh(Double X){
   return 0.5 * (Exp(X) + Exp(-X));
 }
 
+/**
+ * @brief Returns the hyperbolic tangent.
+ *
+ * @param X First argument.
+ * @return The hyperbolic tangent.
+ */
 inline Double Tanh(Double X){
   if(X > 20.0)
     return 1.0;
@@ -293,6 +463,12 @@ inline Double Tanh(Double X){
   return (A - B) / (A + B);
 }
 
+/**
+ * @brief Returns the inverse hyperbolic sine.
+ *
+ * @param X First argument.
+ * @return The inverse hyperbolic sine.
+ */
 inline Double Asinh(Double X){
   if(TrigAbs(X) < 1e-4)
     return X - X * X * X / 6.0;
@@ -304,6 +480,12 @@ inline Double Asinh(Double X){
   return Sign * Log(X + Sqrt(X * X + 1.0));
 }
 
+/**
+ * @brief Returns the inverse hyperbolic cosine. Argument must be at least 1.
+ *
+ * @param X First argument.
+ * @return The inverse hyperbolic cosine. Argument must be at least 1.
+ */
 inline Double Acosh(Double X){
   if(X != X || X < 1.0){
     LogError("Trigonometry.h", "Acosh(Double)", "Argument must be at least 1.");
@@ -312,6 +494,12 @@ inline Double Acosh(Double X){
   return Log(X + Sqrt(X * X - 1.0));
 }
 
+/**
+ * @brief Returns the inverse hyperbolic tangent. Argument must be in (-1, 1).
+ *
+ * @param X First argument.
+ * @return The inverse hyperbolic tangent. Argument must be in (-1, 1).
+ */
 inline Double Atanh(Double X){
   if(X != X || X > 1.0 || X < -1.0){
     LogError("Trigonometry.h", "Atanh(Double)", "Argument must be in range [-1, 1].");
@@ -331,6 +519,13 @@ inline Double Atanh(Double X){
 }
 
 // --- Extra functions ---
+/**
+ * @brief Returns sqrt(X*X + Y*Y) without overflow.
+ *
+ * @param X X coordinate or value.
+ * @param Y Y coordinate or value.
+ * @return Sqrt(X*X + Y*Y) without overflow.
+ */
 inline Double Hypot(Double X, Double Y){
   X = TrigAbs(X);
   Y = TrigAbs(Y);
@@ -345,14 +540,33 @@ inline Double Hypot(Double X, Double Y){
   return X * Sqrt(1.0 + Ratio * Ratio);
 }
 
+/**
+ * @brief Returns the base 2 logarithm.
+ *
+ * @param X First argument.
+ * @return The base 2 logarithm.
+ */
 inline Double Log2(Double X){
   return Log(X) * InvLn2;
 }
 
+/**
+ * @brief Returns the base 10 logarithm.
+ *
+ * @param X First argument.
+ * @return The base 10 logarithm.
+ */
 inline Double Log10(Double X){
   return Log(X) * InvLn10;
 }
 
+/**
+ * @brief Returns Base to the power Exponent. Negative base needs an integer exponent.
+ *
+ * @param Base Base.
+ * @param Exponent Exponent.
+ * @return Base to the power Exponent. Negative base needs an integer exponent.
+ */
 inline Double Pow(Double Base, Double Exponent){
   if(Exponent == 0)
     return 1;

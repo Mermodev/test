@@ -5,6 +5,12 @@
 #include "Integer.h"
 
 // --- Primality testing ---
+/**
+ * @brief Returns true if the number is prime and false if its not (deterministic Miller-Rabin).
+ *
+ * @param In First argument.
+ * @return `true` if the number is prime and false if its not (deterministic Miller-Rabin).
+ */
 inline bool IsPrime(Integer In){
   Long N = In;
   if(N < 2)
@@ -40,10 +46,22 @@ inline bool IsPrime(Integer In){
   return true;
 }
 
+/**
+ * @brief Returns true if the number is prime and false if its not (deterministic Miller-Rabin).
+ *
+ * @param In First argument.
+ * @return `true` if the number is prime and false if its not (deterministic Miller-Rabin).
+ */
 inline bool IsPrime(Short In){
   return IsPrime(Integer(In));
 }
 
+/**
+ * @brief Returns true if the number is prime and false if its not (deterministic Miller-Rabin).
+ *
+ * @param In First argument.
+ * @return `true` if the number is prime and false if its not (deterministic Miller-Rabin).
+ */
 inline bool IsPrime(Long In){
   if(In < 2)
     return false;
@@ -83,6 +101,12 @@ inline bool IsPrime(Long In){
 }
 
 // --- Factorization (Integer) ---
+/**
+ * @brief Returns a non-trivial divisor of a composite number (Pollard rho).
+ *
+ * @param N First argument.
+ * @return A non-trivial divisor of a composite number (Pollard rho).
+ */
 inline Integer FindFactor(Integer N){
   if(N < 4 || IsPrime(N)){
     LogError("Prime.h", "FindFactor(Integer)", "Argument must be a composite number.");
@@ -103,6 +127,12 @@ inline Integer FindFactor(Integer N){
   }
 }
 
+/**
+ * @brief Returns all prime factors in ascending order, with repetition. Argument must be at least 2.
+ *
+ * @param N First argument.
+ * @return All prime factors in ascending order, with repetition. Argument must be at least 2.
+ */
 inline vector<Integer> Factorize(Integer N){
   vector<Integer> Out;
   if(N < 2){
@@ -142,6 +172,12 @@ inline vector<Integer> Factorize(Integer N){
   return Out;
 }
 
+/**
+ * @brief Returns the distinct prime factors in ascending order.
+ *
+ * @param In First argument.
+ * @return The distinct prime factors in ascending order.
+ */
 inline vector<Integer> PrimeFactors(Integer In){
   vector<Integer> All = Factorize(In);
   vector<Integer> Out;
@@ -153,6 +189,12 @@ inline vector<Integer> PrimeFactors(Integer In){
   return Out;
 }
 
+/**
+ * @brief Returns all prime factors in ascending order, with repetition. Argument must be at least 2.
+ *
+ * @param In First argument.
+ * @return All prime factors in ascending order, with repetition. Argument must be at least 2.
+ */
 inline vector<Short> Factorize(Short In){
   vector<Integer> Temp = Factorize(Integer(In));
   vector<Short> Out(Temp.size());
@@ -161,6 +203,12 @@ inline vector<Short> Factorize(Short In){
   return Out;
 }
 
+/**
+ * @brief Returns the distinct prime factors in ascending order.
+ *
+ * @param In First argument.
+ * @return The distinct prime factors in ascending order.
+ */
 inline vector<Short> PrimeFactors(Short In){
   vector<Integer> Temp = PrimeFactors(Integer(In));
   vector<Short> Out(Temp.size());
@@ -170,6 +218,12 @@ inline vector<Short> PrimeFactors(Short In){
 }
 
 // --- Factorization (Long) ---
+/**
+ * @brief Returns a non-trivial divisor of a composite number (Pollard rho).
+ *
+ * @param N First argument.
+ * @return A non-trivial divisor of a composite number (Pollard rho).
+ */
 inline Long FindFactor(Long N){
   if(N < 4 || IsPrime(N)){
     LogError("Prime.h", "FindFactor(Long)", "Argument must be a composite number.");
@@ -190,6 +244,12 @@ inline Long FindFactor(Long N){
   }
 }
 
+/**
+ * @brief Returns all prime factors in ascending order, with repetition. Argument must be at least 2.
+ *
+ * @param N First argument.
+ * @return All prime factors in ascending order, with repetition. Argument must be at least 2.
+ */
 inline vector<Long> Factorize(Long N){
   vector<Long> Out;
   if(N < 2){
@@ -229,6 +289,12 @@ inline vector<Long> Factorize(Long N){
   return Out;
 }
 
+/**
+ * @brief Returns the distinct prime factors in ascending order.
+ *
+ * @param In First argument.
+ * @return The distinct prime factors in ascending order.
+ */
 inline vector<Long> PrimeFactors(Long In){
   vector<Long> All = Factorize(In);
   vector<Long> Out;
