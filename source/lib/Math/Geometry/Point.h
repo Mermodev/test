@@ -103,7 +103,10 @@ struct Point{
   void rotate(const Point&Pivot, const Degree&Angle){
     rotate(Pivot, Angle.radians);
   }
-
+  // --- Other functions --- 
+  Double cross(const Point Other){
+    return x * Other.y - y * Other.x;
+  }
   // --- Input/Output operators ---
   friend istream& operator>> (istream& In, Point& Value){
     In >> Value.x >> Value.y;
@@ -128,4 +131,8 @@ inline Point RotateOrigin(Point In, const Point&Origin, Double Radians){
 inline Point RotateOrigin(Point In, const Point&Origin, const Degree&Angle){
   In.rotate(Origin, Angle);
   return In;
+}
+
+inline Double Cross(Point A, Point B){
+  return A.x * B.y - A.y * B.x;
 }

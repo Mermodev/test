@@ -4,7 +4,7 @@ Naming: objects and free functions are `PascalCase`, members of objects are `cam
 Errors and undefined behaviour are reported with `LogError` (`Debug.h`, outside this folder) and return a safe value.
 `<A, B, C> Arg` means the argument can be any one of those types. `<Number>` means any of Short, Integer, Long, Float, Double. `<Integral>` means Short, Integer or Long. `<Floating>` means Float or Double.
 
-Headers: `Math.h` = `Numeric.h` + `Geo.h`. `Numeric.h` = Core, Algebra, Linear, Noise, Signal. `Geo.h` = Geometry, Curves, Algorithms. Noise, Signal, Curves and Algorithms are prepared but empty.
+Headers: `Math.h` = `Numeric.h` + `Geo.h`. `Numeric.h` = Core, Algebra, Linear, Noise, Signal. `Geo.h` = Geometry, Curves, Algorithms. Noise, Signal and Curves are prepared but empty.
 
 ---
 
@@ -41,7 +41,7 @@ Seedable generator (xoshiro256++ mixed with mt19937_64 and a final scramble). Wo
 - `weightedIndex(vector<W> Weights)` returns the chosen index, -1 on error.
 
 ## Constants (`Constants.h`)
-`Pi`, `TwoPi`, `HalfPi`, `QuarterPi`, `SixthPi`, `TanTwelfthPi`, `InvPi`, `DegToRad`, `RadToDeg`, `E`, `Ln2`, `Ln10`, `InvLn2`, `InvLn10`, `Phi`, `Sqrt2`, `Sqrt3`, `InvSqrt2`, `Epsilon` (machine epsilon), `GeometryEpsilon` (1e-9), `Infinity`.
+`Pi`, `TwoPi`, `HalfPi`, `QuarterPi`, `SixthPi`, `TanTwelfthPi`, `InvPi`, `DegToRad`, `RadToDeg`, `E`, `Ln2`, `Ln10`, `InvLn2`, `InvLn10`, `Phi`, `Sqrt2`, `Sqrt3`, `InvSqrt2`, `Epsilon` (1e-9), `GeometryEpsilon` (1e-9), `Infinity`.
 
 ## Functions
 
@@ -696,3 +696,32 @@ returns true if C and D are strictly on the same side of the line AB.
 
 Geometry::Sign(Vector2 Arg1)
 returns the vector of signs of the components.
+
+---
+
+# Algorithms (`Algorithms/Algorithms.h`)
+
+Holds `AngularSort.h`, `ConvexHull.h`, `Triangulation.h` and `Decomposition.h`. Polygon algorithms expect simple polygons (no self-intersection, no holes), in either vertex order unless stated.
+
+## Functions
+
+Algorithms::AngularSort(Point Origin, vector<Point> Vertices)
+returns the vertices sorted clockwise by angle around Origin, starting from straight up. Points at the same angle are ordered nearest first. The returned points keep their original coordinates. Runs in O(N log N).
+
+Algorithms::AngularSort(Polygon Input)
+returns the vertices of the polygon sorted like the previous overload, around the centroid of the polygon.
+
+Algorithms::InPlaceAngularSort(Polygon& Input)
+sorts the vertices of the polygon in place, around its centroid.
+
+Algorithms::ConvexHull(<vector<Point>, Polygon> Arg1)
+returns the convex hull as a clockwise Polygon. Angular sort around the mean of the points, then one stack scan, O(N log N). Points lying on a hull edge are dropped. Fewer than 3 points are returned as they are, and collinear input gives the two extreme points.
+
+Algorithms::Decompose(<vector<Point>, Polygon> Arg1)
+returns `vector<Polygon>` of counter clockwise convex pieces covering the polygon. Triangulates and then merges neighbouring pieces while they stay convex (Hertel-Mehlhorn), so the number of pieces is at most 4 times the minimum. Pieces may contain 180 degree vertices.
+
+Algorithms::Triangulate(<vector<Point>, Polygon> Arg1)
+returns `vector<Triangle>` of counter clockwise triangles covering the polygon (ear clipping, O(N^2) worst case). Errors on polygons that are not simple and returns the triangles found so far.
+
+Algorithms::TriangulateIndices(vector<Point>& Vertices)
+returns `vector<array<int, 3>>` of vertex index triples for a counter clockwise vertex list. Used by `Triangulate` and `Decompose`.

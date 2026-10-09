@@ -122,7 +122,6 @@ namespace NumberDetail{
       return ConvertStatus::Ok;
     }
   }
-  // --- Dependent type (lets a member template use a class which is not complete yet) ---
   template<typename T, typename U>
   struct DependentImpl{ using Type = T; };
   template<typename T, typename U>
@@ -141,7 +140,6 @@ namespace NumberDetail{
     }
     return Result;
   }
-  // Base^Exp, or UINT64_MAX if the result does not fit.
   constexpr uint64_t SaturatingPower(uint64_t Base, uint64_t Exp) noexcept{
     uint64_t Result = 1;
     while(Exp > 0){
@@ -159,7 +157,6 @@ namespace NumberDetail{
     }
     return Result;
   }
-  // Largest R with R^Degree <= Value, for Degree >= 1. Newton-Raphson on integers, starting above the root.
   constexpr uint64_t UnsignedRoot(uint64_t Value, uint64_t Degree) noexcept{
     if(Value < 2 || Degree == 1)
       return Value;
@@ -176,8 +173,6 @@ namespace NumberDetail{
       Guess = Next;
     }
   }
-  // Degree-th root of a floating point value. Newton-Raphson starting above the root.
-  // Negative degree gives 1 / root, a negative value needs an odd integer degree.
   template<typename T>
   T FloatRoot(T Value, T Degree, RootStatus& Status) noexcept{
     Status = RootStatus::Ok;
@@ -402,6 +397,9 @@ class Short{
         return Short(int16_t(1)) / Result;
       return Result;
     }
+    Short sign(){
+      return value < 0 ? -1 : (value > 0 ? 1 : 0);
+    }
     // --- Casting operators ---
     explicit operator short() const noexcept{ return static_cast<short>(value); }
     explicit operator int() const noexcept{ return static_cast<int>(value); }
@@ -603,6 +601,9 @@ class Integer{
         return Integer(1) / Result;
       return Result;
     }
+    Short sign(){
+      return value < 0 ? -1 : (value > 0 ? 1 : 0);
+    }
     // --- Casting operators ---
     explicit operator short() const noexcept{ return static_cast<short>(value); }
     explicit operator int() const noexcept{ return static_cast<int>(value); }
@@ -800,6 +801,9 @@ class Long{
         return Long(int64_t(1)) / Result;
       return Result;
     }
+    Short sign(){
+      return value < 0 ? -1 : (value > 0 ? 1 : 0);
+    }
     // --- Casting operators ---
     explicit operator short() const noexcept{ return static_cast<short>(value); }
     explicit operator int() const noexcept{ return static_cast<int>(value); }
@@ -913,6 +917,9 @@ class Float{
         return Float(1.0f) / Result;
       return Result;
     }
+    Short sign(){
+      return value < 0 ? -1 : (value > 0 ? 1 : 0);
+    }
     // --- Casting operators ---
     explicit operator short() const noexcept{ return static_cast<short>(value); }
     explicit operator int() const noexcept{ return static_cast<int>(value); }
@@ -1005,6 +1012,9 @@ class Double{
       if(Raw < 0)
         return Double(1.0) / Result;
       return Result;
+    }
+    Short sign(){
+      return value < 0 ? -1 : (value > 0 ? 1 : 0);
     }
     // --- Casting operators ---
     explicit operator short() const noexcept{ return static_cast<short>(value); }
