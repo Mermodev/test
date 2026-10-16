@@ -65,7 +65,7 @@ inline vector<array<int, 3>> TriangulateIndices(vector<Point>&V){
         break;
       }
     if(Flat == -1){
-      LogError("Triangulate: polygon is not simple");
+      LogError("Triangulation.h", "TriangulateIndices()", "Polygon is not simple");
       return Result;
     }
     Cur = Prev[Flat];
