@@ -9,27 +9,6 @@
 #include <string>
 #include <vector>
 
-struct WindowConfig
-{
-    int Width = 800;
-    int Height = 600;
-    int VirtualWidth = 800;
-    int VirtualHeight = 600;
-    std::string Title = "Game";
-};
-
-class GameWindow
-{
-public:
-    static bool create(const WindowConfig& config);
-    static void destroy();
-    static void pollEvents();
-    static void present(const std::uint32_t* pixels, int pixelWidth, int pixelHeight);
-    static bool shouldClose();
-    static int width();
-    static int height();
-};
-
 namespace LinuxWindowState {
     inline Display* DisplayHandle = nullptr;
     inline ::Window WindowHandle = 0;
@@ -258,17 +237,17 @@ inline void GameWindow::present(const std::uint32_t* pixels, int pixelWidth, int
     XFlush(DisplayHandle);
 }
 
-inline bool GameWindow::shouldClose()
+inline bool GameWindow::shouldClose() const
 {
     return LinuxWindowState::CloseRequested;
 }
 
-inline int GameWindow::width()
+inline int GameWindow::width() const
 {
     return LinuxWindowState::Width;
 }
 
-inline int GameWindow::height()
+inline int GameWindow::height() const
 {
     return LinuxWindowState::Height;
 }

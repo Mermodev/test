@@ -192,6 +192,49 @@ public:
         fillRect(X + Width - Thickness, Y + Thickness, Thickness, InnerHeight, Color);
     }
 
+    void drawLine(int X0, int Y0, int X1, int Y1, std::uint32_t Color)
+    {
+        if(!ready() || (Color & 0xFF) == 0)
+            return;
+        if(!withinLimit(X0) || !withinLimit(Y0) || !withinLimit(X1) || !withinLimit(Y1))
+            return;
+        
+        std::int64_t DeltaX = static_cast<std::int64_t>(X1) - X0;
+        std::int64_t DeltaY = static_cast<std::int64_t>(Y1) - Y0;
+        const bool XMajor = (DeltaX < 0 ? -DeltaX : DeltaX) >= (DeltaY < 0 ? -DeltaY : DeltaY);
+
+        if(XMajor ? DeltaX < 0 : DeltaY < 0)
+        {
+            std::swap(X0, X1);
+            std::swap(Y0, Y1);
+            DeltaX = -DeltaX;
+            DeltaY = -DeltaY;
+        }
+
+        const std::int64_t Steps = XMajor ? DeltaX : DeltaY;
+        const std::int64_t MinorDelta = XMajor ? DeltaY : DeltaX;
+        const std::int64_t MinorLength = MinorDelta < 0 ? -MinorDelta : MinorDelta;
+        const std::int64_t MinorSign = MinorDelta < 0 ? -1 : 1;
+        const std::int64_t MajorStart = XMajor ? X0 : Y0;
+        const std::int64_t MinorStart = XMajor ? Y0 : X0;
+
+        const std::int64_t ClipBegin = XMajor ? Clip.X : Clip.Y;
+        const std::int64_t ClipEnd = ClipBegin +(XMajor ? Clip.Width : Clip.Height);
+        const std::int64_t First = std::max<std::int64_t>(0,ClipBegin - MajorStart);
+        const std::int64_t Last = std::min<std::int64_t>(Steps, ClipEnd - 1 - MajorStart);
+
+        for(std::int64_t Step = First; Step <= Last; ++Step)
+        {
+            const std::int64_t Offset = Steps == 0 ? 0 : (2 * Step * MinorLength + Steps) / (2 * Steps);
+            const int Major = static_cast<int>(MajorStart + Step);
+            const int Minor = static_cast<int>(MinorStart + MinorSign * Offset);
+            if(XMajor)
+                setPixel(Major, Minor, Color);
+            else
+                setPixel(Minor, Major, Color);
+        }
+    }
+
 private:
     static constexpr int kCoordinateLimit = 1000000000;
 
