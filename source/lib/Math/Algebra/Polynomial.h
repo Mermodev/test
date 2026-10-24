@@ -6,7 +6,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include "../Core/Type.h"
+#include "../Core/Core.h"
+#include "../Geometry/Geometry.h"
 
 /**
  * @brief Polynomial with Double coefficients (index = power) with `+`, `-`, `*` (polynomial or Double) and stream operators.
@@ -170,30 +171,74 @@ class Polynomial{
      * @param Y Y coordinate or value.
      * @return The Lagrange polynomial through the points.
      */
-    static Polynomial interpolate(const std::vector<Double>& X, const std::vector<Double>& Y){
-      if(X.size() != Y.size() || X.empty()){
-        LogError("Polynomial.h", "Polynomial::interpolate", "Detected mismatched or empty sample points.");
+    static Polynomial interpolate(const std::vector<Point> Points){
+      if(Points.empty()){
+        LogError("Polynomial.h", "Polynomial::interpolate", "Polynomial must interpolate through at least one point.");
         return Polynomial();
       }
-      const int N = (int)X.size();
+      const int N = (int)Points.size();
       Polynomial Result;
       for(int i = 0; i < N; i++){
-        Polynomial Term({Y[i]});
+        Polynomial Term({Points[i].y});
         for(int j = 0; j < N; j++){
           if(j == i)
             continue;
-          const Double Denominator = X[i] - X[j];
+          const Double Denominator = Points[i].x - Points[j].x;
           if(Denominator == Double(0)){
             LogError("Polynomial.h", "Polynomial::interpolate", "Detected duplicate x-coordinate among sample points.");
             continue;
           }
-          const Polynomial Factor({ -X[j] / Denominator, Double(1) / Denominator });
+          const Polynomial Factor({ -Points[j].x / Denominator, Double(1) / Denominator });
           Term = Term * Factor;
         }
         Result = Result + Term;
       }
       return Result;
     }
+
+    /**
+     * @brief Returns the Hermite polynomial through the given stationary points.
+     *
+     * Each point (x_i, y_i) satisfies:
+     *   P(x_i) = y_i
+     *   P'(x_i) = 0
+     *
+     * @param Points The stationary points to interpolate through.
+     * @return The Hermite polynomial satisfying the constraints.
+     */
+    static Polynomial interpolateHermite(const std::vector<Point>& Points){
+      if(Points.empty()){
+        LogError("Polynomial.h", "Polynomial::interpolateHermite",
+            "Polynomial must interpolate through at least one point.");
+        return Polynomial();
+      }
+      const int N = (int)Points.size();
+      for(int i = 0; i < N; i++)
+        for(int j = i + 1; j < N; j++)
+          if(Points[i].x == Points[j].x){
+            LogError("Polynomial.h", "Polynomial::interpolateHermite", "Detected duplicate x-coordinate among stationary points.");
+            return Polynomial();
+          }
+      Polynomial Result;
+      for(int i = 0; i < N; i++){
+        Polynomial LagrangeBasis({Double(1)});
+        Double DerivativeSum = Double(0);
+        for(int j = 0; j < N; j++){
+          if(j == i)
+            continue;
+          const Double Denominator = Points[i].x - Points[j].x;
+          const Polynomial Factor({-Points[j].x / Denominator, Double(1) / Denominator});
+          LagrangeBasis = LagrangeBasis * Factor;
+          DerivativeSum += Double(1) / Denominator;
+        }
+        const Polynomial SquaredBasis = LagrangeBasis * LagrangeBasis;
+        const Polynomial HermiteFactor({Double(1) + Double(2) * DerivativeSum * Points[i].x, Double(-2) * DerivativeSum});
+        const Polynomial Term = Polynomial({Points[i].y}) * SquaredBasis * HermiteFactor;
+        Result = Result + Term;
+      }
+      return Result;
+    }
+
     // --- Input/Output operators ---
     /**
      * @brief Overloaded operator `>>`.
