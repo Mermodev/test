@@ -46,6 +46,7 @@ inline void LinuxComputeChannelMask(unsigned long Mask, unsigned long& Shift, un
 inline bool GameWindow::create(const WindowConfig& config)
 {
     using namespace LinuxWindowState;
+    CloseRequested = false;
 
     if(DisplayHandle != nullptr)
         destroy();

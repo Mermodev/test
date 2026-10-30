@@ -137,6 +137,12 @@ class Clock{
     Double scale() const{
       return Scale;
     }
+    /*
+     * @brief Returns the length of one physics tick in seconds.
+     */
+    Double tickTime() const{
+      return timePerTick;
+    }
 
     /*
      * @brief Sets the time scale, 1 is normal speed, 0.5 is slow motion. Never negative.
@@ -149,6 +155,10 @@ class Clock{
      * @brief Sets the number of physics ticks per second. Call between frames.
      */
     void setTickRate(Double Hz){
+      if(!IsFinite(Hz) || !(Hz > 0.0)){
+        LogError("Clock.h", "Clock::setTickRate", "the tick rate must be finite and greater than zero.");
+        return;
+      }
       timePerTick = 1.0 / Hz;
     }
 

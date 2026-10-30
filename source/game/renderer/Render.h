@@ -6,8 +6,7 @@
 #include<cstdint>
 #include<vector>
 
-// Frame renderer
-// kompilowany z argumentami -Wall -Wextra -Wpedantic -Wshadow -Wconversion plus AddressSanitizer oraz UBSan (claude)
+
 
 struct CameraView
 {
