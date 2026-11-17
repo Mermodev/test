@@ -17,6 +17,7 @@ enum class Key
     Right,
     Up,
     Down,
+    LShift,
     Count
 };
 
@@ -74,6 +75,7 @@ private:
             case Key::Right: return XK_Right;
             case Key::Up: return XK_Up;
             case Key::Down: return XK_Down;
+            case Key::LShift: return XK_Shift_L;
             case Key::Count: break;
         }
         return NoSymbol;
