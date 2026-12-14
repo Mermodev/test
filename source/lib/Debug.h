@@ -361,6 +361,7 @@ DebugVar MakeVar(string Name, const T& Value){
 // --- Settings and state ---
 struct DebugState{
   int minType = LogTypeInfo;
+  uint32_t muted = 0;
   uint32_t allowed = LogFieldMask;
   uint32_t forced = 0;
   uint32_t defaults[LogTypeCount] = {LogFields::parse("000110000"), LogFields::parse("000110000"), LogFields::parse("000110000"), LogFields::parse("100111011")};
@@ -582,7 +583,7 @@ inline void DebugLog(int Type, LogFields Fields, string Lib, string Function, st
   DebugState& State = GetDebugState();
   lock_guard<mutex> Guard(State.lock);
   State.counts[Type]++;
-  if(Type < State.minType)
+  if(Type < State.minType || ((State.muted >> Type) & 1))
     return;
   const uint32_t Shown = DebugEffectiveFields(Fields.bits, Type, State);
   string Text = DebugFormat(Type, Shown, Lib, Function, Message, Values, File, Line);
@@ -721,6 +722,46 @@ inline void SetLogMinType(int Type){
   DebugState& State = GetDebugState();
   lock_guard<mutex> Guard(State.lock);
   State.minType = DebugClamp(Type, 0, LogTypeCount - 1);
+}
+
+/**
+ * @brief Turns one type on or off while the program runs, independently of the other types. A type that was removed with a compile flag
+ * (`NODEBUGINFO`, `NODEBUG_INFO`, ...) can never be turned on: it stays off whatever is passed here. A type that is turned off is counted but not printed.
+ *
+ * @param Type Type to change: 0 info, 1 warning, 2 error, 3 critical.
+ * @param Enabled `true` to print the type, `false` to hide it.
+ */
+inline void SetLogTypeEnabled(int Type, bool Enabled){
+  Type = DebugClamp(Type, 0, LogTypeCount - 1);
+  DebugState& State = GetDebugState();
+  lock_guard<mutex> Guard(State.lock);
+  if(Enabled)
+    State.muted &= ~(uint32_t(1) << Type);
+  else
+    State.muted |= uint32_t(1) << Type;
+}
+
+/**
+ * @brief Tells whether a type is currently printed: it must not be removed by a compile flag and must not be turned off with `SetLogTypeEnabled`.
+ *
+ * @param Type Type to ask about: 0 info, 1 warning, 2 error, 3 critical.
+ * @return `true` if entries of this type are printed (the minimum type set by `SetLogMinType` is not looked at).
+ */
+inline bool IsLogTypeEnabled(int Type){
+  Type = DebugClamp(Type, 0, LogTypeCount - 1);
+  DebugState& State = GetDebugState();
+  lock_guard<mutex> Guard(State.lock);
+  return DebugTypeCompiled(Type) && !((State.muted >> Type) & 1);
+}
+
+/**
+ * @brief Tells whether a type exists in this build, that is whether it was not removed by a compile flag.
+ *
+ * @param Type Type to ask about: 0 info, 1 warning, 2 error, 3 critical.
+ * @return `false` if the type was compiled out.
+ */
+inline bool IsLogTypeCompiled(int Type){
+  return DebugTypeCompiled(DebugClamp(Type, 0, LogTypeCount - 1));
 }
 
 /**
