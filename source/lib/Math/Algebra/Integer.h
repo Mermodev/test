@@ -12,7 +12,7 @@
 template<typename T>
 T Gcd(T In1, T In2){
   if(In1 < 0 || In2 < 0){
-    LogError("Integer.h", "Gcd(T, T)", "Arguments must not be negative.");
+    LogError("Integer.h", "Gcd(T, T)", "Arguments must not be negative.", {DEBUG_VAR(In1), DEBUG_VAR(In2)});
     return T(-1);
   }
   while(In2 != 0){
@@ -33,7 +33,7 @@ T Gcd(T In1, T In2){
 template<typename T>
 T Lcm(T In1, T In2){
   if(In1 <= 0 || In2 <= 0){
-    LogError("Integer.h", "Lcm(T, T)", "Arguments must be positive numbers.");
+    LogError("Integer.h", "Lcm(T, T)", "Arguments must be positive numbers.", {DEBUG_VAR(In1), DEBUG_VAR(In2)});
     return T(0);
   }
   T Out = In1 / Gcd(In1, In2);
@@ -111,7 +111,7 @@ inline bool IsPowerOfTwo(const T&In){
 template<typename T>
 T NextPowerOfTwo(T Num){
   if(Num < 0){
-    LogError("Integer.h", "NextPowerOfTwo(T)", "Argument must not be negative.");
+    LogError("Integer.h", "NextPowerOfTwo(T)", "Argument must not be negative.", {DEBUG_VAR(Num)});
     return T(1);
   }
   for(Short Mov = 1; Mov < Num.bitLength; Mov <<= 1)
@@ -146,7 +146,7 @@ T PrevPowerOfTwo(T Num){
 template<typename T>
 inline Integer BitCount(T Num){
   if(Num < 0){
-    LogError("Integer.h", "BitCount(T)", "Argument must not be negative.");
+    LogError("Integer.h", "BitCount(T)", "Argument must not be negative.", {DEBUG_VAR(Num)});
     return Integer(0);
   }
   Integer Out = 0;
@@ -166,7 +166,7 @@ inline Integer BitCount(T Num){
 template<typename T>
 inline T Isqrt(const T&Num){
   if(Num < 0){
-    LogError("Integer.h", "Isqrt(T)", "Argument must not be negative.");
+    LogError("Integer.h", "Isqrt(T)", "Argument must not be negative.", {DEBUG_VAR(Num)});
     return T(0);
   }
   return Num.root(2);

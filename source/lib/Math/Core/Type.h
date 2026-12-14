@@ -218,7 +218,7 @@ namespace NumberDetail{
 }
 
 /**
- * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero with `LogError`.
+ * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero.
  */
 class Short{
   private:
@@ -251,16 +251,16 @@ class Short{
       if constexpr(T::isInteger){
         value = static_cast<int16_t>(Other.raw());
         if(Other.raw() > max)
-          LogError("Number.h", "Short(T)", "Detected overflow while converting value.");
+          LogError("Type.h", "Short(T)", "Detected overflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
         else if(Other.raw() < min)
-          LogError("Number.h", "Short(T)", "Detected underflow while converting value.");
+          LogError("Type.h", "Short(T)", "Detected underflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
       } else {
         const auto Floored = std::floor(Other.raw());
         value = static_cast<int16_t>(Floored);
         if(Floored > static_cast<decltype(Floored)>(max))
-          LogError("Number.h", "Short(T)", "Detected overflow while converting value.");
+          LogError("Type.h", "Short(T)", "Detected overflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
         else if(Floored < static_cast<decltype(Floored)>(min))
-          LogError("Number.h", "Short(T)", "Detected underflow while converting value.");
+          LogError("Type.h", "Short(T)", "Detected underflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
       }
     }
     /**
@@ -272,11 +272,11 @@ class Short{
     constexpr Short(T Other) noexcept : value(0){
       const NumberDetail::ConvertStatus Status = NumberDetail::Convert(Other, value);
       if(Status == NumberDetail::ConvertStatus::Overflow)
-        LogError("Number.h", "Short(T)", "Detected overflow while converting value.");
+        LogError("Type.h", "Short(T)", "Detected overflow while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
       else if(Status == NumberDetail::ConvertStatus::Underflow)
-        LogError("Number.h", "Short(T)", "Detected underflow while converting value.");
+        LogError("Type.h", "Short(T)", "Detected underflow while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
       else if(Status == NumberDetail::ConvertStatus::Invalid)
-        LogError("Number.h", "Short(T)", "Detected invalid value while converting value.");
+        LogError("Type.h", "Short(T)", "Detected invalid value while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
     }
     // --- Accessors ---
     /**
@@ -299,9 +299,9 @@ class Short{
       const bool BPositive = !(Other.value & 0x8000);
       const bool RPositive = !(Result.value & 0x8000);
       if(APositive && BPositive && !RPositive)
-        LogError("Number.h", "Short::operator+", "Detected overflow while adding values.");
+        LogError("Type.h", "Short::operator+", "Detected overflow while adding values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       if(!APositive && !BPositive && RPositive)
-        LogError("Number.h", "Short::operator+", "Detected underflow while adding values.");
+        LogError("Type.h", "Short::operator+", "Detected underflow while adding values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -317,9 +317,9 @@ class Short{
       const bool BPositive = (Other.value & 0x8000);
       const bool RPositive = !(Result.value & 0x8000);
       if(APositive && BPositive && !RPositive)
-        LogError("Number.h", "Short::operator-", "Detected overflow while subtracting values.");
+        LogError("Type.h", "Short::operator-", "Detected overflow while subtracting values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       if(!APositive && !BPositive && RPositive)
-        LogError("Number.h", "Short::operator-", "Detected underflow while subtracting values.");
+        LogError("Type.h", "Short::operator-", "Detected underflow while subtracting values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -332,9 +332,9 @@ class Short{
       Short Result;
       Result.value = static_cast<int16_t>(value * Other.value);
       if(value == min && Other.value == -1)
-        LogError("Number.h", "Short::operator*", "Detected overflow while multiplying values.");
+        LogError("Type.h", "Short::operator*", "Detected overflow while multiplying values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       else if(value != 0 && Other.value != 0 && Result.value / Other.value != value)
-        LogError("Number.h", "Short::operator*", "Detected overflow while multiplying values.");
+        LogError("Type.h", "Short::operator*", "Detected overflow while multiplying values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -346,11 +346,11 @@ class Short{
     Short operator/ (const Short& Other) const noexcept{
       Short Result;
       if(Other.value == 0){
-        LogError("Number.h", "Short::operator/", "Detected division by zero.");
+        LogError("Type.h", "Short::operator/", "Detected division by zero.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       if(value == min && Other.value == -1){
-        LogError("Number.h", "Short::operator/", "Detected overflow while dividing values.");
+        LogError("Type.h", "Short::operator/", "Detected overflow while dividing values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       Result.value = static_cast<int16_t>(value / Other.value);
@@ -365,7 +365,7 @@ class Short{
     Short operator% (const Short& Other) const noexcept{
       Short Result;
       if(Other.value == 0){
-        LogError("Number.h", "Short::operator%", "Detected modulo by zero.");
+        LogError("Type.h", "Short::operator%", "Detected modulo by zero.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       Result.value = static_cast<int16_t>(value % Other.value);
@@ -378,7 +378,7 @@ class Short{
      */
     Short operator- () const noexcept{
       if(value == min){
-        LogError("Number.h", "Short::operator-", "Detected overflow while negating value.");
+        LogError("Type.h", "Short::operator-", "Detected overflow while negating value.", {DEBUG_VAR(value)});
         return Short(max);
       }
       return Short(static_cast<int16_t>(-value));
@@ -478,7 +478,7 @@ class Short{
      */
     Short operator<< (const Short& Shift) const noexcept{
       if(Shift.value < 0 || Shift.value >= bitLength){
-        LogError("Number.h", "Short::operator<<", "Detected invalid shift amount.");
+        LogError("Type.h", "Short::operator<<", "Detected invalid shift amount.", {DEBUG_VAR(value), MakeVar("Shift", Shift.value)});
         return Short();
       }
       return Short(static_cast<int16_t>(value << Shift.value));
@@ -491,7 +491,7 @@ class Short{
      */
     Short operator>> (const Short& Shift) const noexcept{
       if(Shift.value < 0 || Shift.value >= bitLength){
-        LogError("Number.h", "Short::operator>>", "Detected invalid shift amount.");
+        LogError("Type.h", "Short::operator>>", "Detected invalid shift amount.", {DEBUG_VAR(value), MakeVar("Shift", Shift.value)});
         return Short();
       }
       return Short(static_cast<int16_t>(value >> Shift.value));
@@ -587,7 +587,7 @@ class Short{
         const auto Raw = NumberDetail::RawOf(Degree);
         if(Raw > 0){
           if(value < 0 && Raw % 2 == 0){
-            LogError("Number.h", "Short::root", "Detected negative value with even degree while computing root.");
+            LogError("Type.h", "Short::root", "Detected negative value with even degree while computing root.", {DEBUG_VAR(value), MakeVar("Degree", Raw)});
             return Short();
           }
           const uint64_t Magnitude = value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
@@ -700,7 +700,7 @@ class Short{
 };
 
 /**
- * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero with `LogError`.
+ * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero.
  */
 class Integer{
   private:
@@ -733,16 +733,16 @@ class Integer{
       if constexpr(T::isInteger){
         value = static_cast<int32_t>(Other.raw());
         if(Other.raw() > max)
-          LogError("Number.h", "Int(T)", "Detected overflow while converting value.");
+          LogError("Type.h", "Int(T)", "Detected overflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
         else if(Other.raw() < min)
-          LogError("Number.h", "Int(T)", "Detected underflow while converting value.");
+          LogError("Type.h", "Int(T)", "Detected underflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
       } else {
         const auto Floored = std::floor(Other.raw());
         value = static_cast<int32_t>(Floored);
         if(Floored > static_cast<decltype(Floored)>(max))
-          LogError("Number.h", "Int(T)", "Detected overflow while converting value.");
+          LogError("Type.h", "Int(T)", "Detected overflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
         else if(Floored < static_cast<decltype(Floored)>(min))
-          LogError("Number.h", "Int(T)", "Detected underflow while converting value.");
+          LogError("Type.h", "Int(T)", "Detected underflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
       }
     }
     /**
@@ -754,11 +754,11 @@ class Integer{
     constexpr Integer(T Other) noexcept : value(0){
       const NumberDetail::ConvertStatus Status = NumberDetail::Convert(Other, value);
       if(Status == NumberDetail::ConvertStatus::Overflow)
-        LogError("Number.h", "Int(T)", "Detected overflow while converting value.");
+        LogError("Type.h", "Int(T)", "Detected overflow while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
       else if(Status == NumberDetail::ConvertStatus::Underflow)
-        LogError("Number.h", "Int(T)", "Detected underflow while converting value.");
+        LogError("Type.h", "Int(T)", "Detected underflow while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
       else if(Status == NumberDetail::ConvertStatus::Invalid)
-        LogError("Number.h", "Int(T)", "Detected invalid value while converting value.");
+        LogError("Type.h", "Int(T)", "Detected invalid value while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
     }
     // --- Accessors ---
     /**
@@ -781,9 +781,9 @@ class Integer{
       const bool BPositive = !(Other.value & 0x80000000);
       const bool RPositive = !(Result.value & 0x80000000);
       if(APositive && BPositive && !RPositive)
-        LogError("Number.h", "Int::operator+", "Detected overflow while adding values.");
+        LogError("Type.h", "Int::operator+", "Detected overflow while adding values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       if(!APositive && !BPositive && RPositive)
-        LogError("Number.h", "Int::operator+", "Detected underflow while adding values.");
+        LogError("Type.h", "Int::operator+", "Detected underflow while adding values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -799,9 +799,9 @@ class Integer{
       const bool BPositive = (Other.value & 0x80000000);
       const bool RPositive = !(Result.value & 0x80000000);
       if(APositive && BPositive && !RPositive)
-        LogError("Number.h", "Int::operator-", "Detected overflow while subtracting values.");
+        LogError("Type.h", "Int::operator-", "Detected overflow while subtracting values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       if(!APositive && !BPositive && RPositive)
-        LogError("Number.h", "Int::operator-", "Detected underflow while subtracting values.");
+        LogError("Type.h", "Int::operator-", "Detected underflow while subtracting values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -814,9 +814,9 @@ class Integer{
       Integer Result;
       Result.value = static_cast<int32_t>(static_cast<uint32_t>(value) * static_cast<uint32_t>(Other.value));
       if(value == min && Other.value == -1)
-        LogError("Number.h", "Int::operator*", "Detected overflow while multiplying values.");
+        LogError("Type.h", "Int::operator*", "Detected overflow while multiplying values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       else if(value != 0 && Other.value != 0 && Result.value / Other.value != value)
-        LogError("Number.h", "Int::operator*", "Detected overflow while multiplying values.");
+        LogError("Type.h", "Int::operator*", "Detected overflow while multiplying values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -828,11 +828,11 @@ class Integer{
     Integer operator/ (const Integer& Other) const noexcept{
       Integer Result;
       if(Other.value == 0){
-        LogError("Number.h", "Int::operator/", "Detected division by zero.");
+        LogError("Type.h", "Int::operator/", "Detected division by zero.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       if(value == min && Other.value == -1){
-        LogError("Number.h", "Int::operator/", "Detected overflow while dividing values.");
+        LogError("Type.h", "Int::operator/", "Detected overflow while dividing values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       Result.value = value / Other.value;
@@ -847,7 +847,7 @@ class Integer{
     Integer operator% (const Integer& Other) const noexcept{
       Integer Result;
       if(Other.value == 0){
-        LogError("Number.h", "Int::operator%", "Detected modulo by zero.");
+        LogError("Type.h", "Int::operator%", "Detected modulo by zero.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       Result.value = value % Other.value;
@@ -860,7 +860,7 @@ class Integer{
      */
     Integer operator- () const noexcept{
       if(value == min){
-        LogError("Number.h", "Int::operator-", "Detected overflow while negating value.");
+        LogError("Type.h", "Int::operator-", "Detected overflow while negating value.", {DEBUG_VAR(value)});
         return Integer(max);
       }
       return Integer(-value);
@@ -960,7 +960,7 @@ class Integer{
      */
     Integer operator<< (const Integer& Shift) const noexcept{
       if(Shift.value < 0 || Shift.value >= bitLength){
-        LogError("Number.h", "Int::operator<<", "Detected invalid shift amount.");
+        LogError("Type.h", "Int::operator<<", "Detected invalid shift amount.", {DEBUG_VAR(value), MakeVar("Shift", Shift.value)});
         return Integer();
       }
       return Integer(static_cast<int32_t>(static_cast<uint32_t>(value) << Shift.value));
@@ -973,7 +973,7 @@ class Integer{
      */
     Integer operator>> (const Integer& Shift) const noexcept{
       if(Shift.value < 0 || Shift.value >= bitLength){
-        LogError("Number.h", "Int::operator>>", "Detected invalid shift amount.");
+        LogError("Type.h", "Int::operator>>", "Detected invalid shift amount.", {DEBUG_VAR(value), MakeVar("Shift", Shift.value)});
         return Integer();
       }
       return Integer(value >> Shift.value);
@@ -1069,7 +1069,7 @@ class Integer{
         const auto Raw = NumberDetail::RawOf(Degree);
         if(Raw > 0){
           if(value < 0 && Raw % 2 == 0){
-            LogError("Number.h", "Int::root", "Detected negative value with even degree while computing root.");
+            LogError("Type.h", "Int::root", "Detected negative value with even degree while computing root.", {DEBUG_VAR(value), MakeVar("Degree", Raw)});
             return Integer();
           }
           const uint64_t Magnitude = value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
@@ -1182,7 +1182,7 @@ class Integer{
 };
 
 /**
- * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero with `LogError`.
+ * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero.
  */
 class Long{
   private:
@@ -1218,9 +1218,9 @@ class Long{
         const auto Floored = std::floor(Other.raw());
         value = static_cast<int64_t>(Floored);
         if(Floored > static_cast<decltype(Floored)>(max))
-          LogError("Number.h", "Long(T)", "Detected overflow while converting value.");
+          LogError("Type.h", "Long(T)", "Detected overflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
         else if(Floored < static_cast<decltype(Floored)>(min))
-          LogError("Number.h", "Long(T)", "Detected underflow while converting value.");
+          LogError("Type.h", "Long(T)", "Detected underflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
       }
     }
     /**
@@ -1232,11 +1232,11 @@ class Long{
     constexpr Long(T Other) noexcept : value(0){
       const NumberDetail::ConvertStatus Status = NumberDetail::Convert(Other, value);
       if(Status == NumberDetail::ConvertStatus::Overflow)
-        LogError("Number.h", "Long(T)", "Detected overflow while converting value.");
+        LogError("Type.h", "Long(T)", "Detected overflow while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
       else if(Status == NumberDetail::ConvertStatus::Underflow)
-        LogError("Number.h", "Long(T)", "Detected underflow while converting value.");
+        LogError("Type.h", "Long(T)", "Detected underflow while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
       else if(Status == NumberDetail::ConvertStatus::Invalid)
-        LogError("Number.h", "Long(T)", "Detected invalid value while converting value.");
+        LogError("Type.h", "Long(T)", "Detected invalid value while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
     }
     // --- Accessors ---
     /**
@@ -1259,9 +1259,9 @@ class Long{
       const bool BPositive = !(Other.value & 0x8000000000000000LL);
       const bool RPositive = !(Result.value & 0x8000000000000000LL);
       if(APositive && BPositive && !RPositive)
-        LogError("Number.h", "Long::operator+", "Detected overflow while adding values.");
+        LogError("Type.h", "Long::operator+", "Detected overflow while adding values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       if(!APositive && !BPositive && RPositive)
-        LogError("Number.h", "Long::operator+", "Detected underflow while adding values.");
+        LogError("Type.h", "Long::operator+", "Detected underflow while adding values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -1277,9 +1277,9 @@ class Long{
       const bool BPositive = (Other.value & 0x8000000000000000LL);
       const bool RPositive = !(Result.value & 0x8000000000000000LL);
       if(APositive && BPositive && !RPositive)
-        LogError("Number.h", "Long::operator-", "Detected overflow while subtracting values.");
+        LogError("Type.h", "Long::operator-", "Detected overflow while subtracting values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       if(!APositive && !BPositive && RPositive)
-        LogError("Number.h", "Long::operator-", "Detected underflow while subtracting values.");
+        LogError("Type.h", "Long::operator-", "Detected underflow while subtracting values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -1292,9 +1292,9 @@ class Long{
       Long Result;
       Result.value = static_cast<int64_t>(static_cast<uint64_t>(value) * static_cast<uint64_t>(Other.value));
       if(value == min && Other.value == -1)
-        LogError("Number.h", "Long::operator*", "Detected overflow while multiplying values.");
+        LogError("Type.h", "Long::operator*", "Detected overflow while multiplying values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       else if(value != 0 && Other.value != 0 && Result.value / Other.value != value)
-        LogError("Number.h", "Long::operator*", "Detected overflow while multiplying values.");
+        LogError("Type.h", "Long::operator*", "Detected overflow while multiplying values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
       return Result;
     }
     /**
@@ -1306,11 +1306,11 @@ class Long{
     Long operator/ (const Long& Other) const noexcept{
       Long Result;
       if(Other.value == 0){
-        LogError("Number.h", "Long::operator/", "Detected division by zero.");
+        LogError("Type.h", "Long::operator/", "Detected division by zero.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       if(value == min && Other.value == -1){
-        LogError("Number.h", "Long::operator/", "Detected overflow while dividing values.");
+        LogError("Type.h", "Long::operator/", "Detected overflow while dividing values.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       Result.value = value / Other.value;
@@ -1325,7 +1325,7 @@ class Long{
     Long operator% (const Long& Other) const noexcept{
       Long Result;
       if(Other.value == 0){
-        LogError("Number.h", "Long::operator%", "Detected modulo by zero.");
+        LogError("Type.h", "Long::operator%", "Detected modulo by zero.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Result;
       }
       Result.value = value % Other.value;
@@ -1338,7 +1338,7 @@ class Long{
      */
     Long operator- () const noexcept{
       if(value == min){
-        LogError("Number.h", "Long::operator-", "Detected overflow while negating value.");
+        LogError("Type.h", "Long::operator-", "Detected overflow while negating value.", {DEBUG_VAR(value)});
         return Long(max);
       }
       return Long(-value);
@@ -1438,7 +1438,7 @@ class Long{
      */
     Long operator<< (const Long& Shift) const noexcept{
       if(Shift.value < 0 || Shift.value >= bitLength){
-        LogError("Number.h", "Long::operator<<", "Detected invalid shift amount.");
+        LogError("Type.h", "Long::operator<<", "Detected invalid shift amount.", {DEBUG_VAR(value), MakeVar("Shift", Shift.value)});
         return Long();
       }
       return Long(static_cast<int64_t>(static_cast<uint64_t>(value) << Shift.value));
@@ -1451,7 +1451,7 @@ class Long{
      */
     Long operator>> (const Long& Shift) const noexcept{
       if(Shift.value < 0 || Shift.value >= bitLength){
-        LogError("Number.h", "Long::operator>>", "Detected invalid shift amount.");
+        LogError("Type.h", "Long::operator>>", "Detected invalid shift amount.", {DEBUG_VAR(value), MakeVar("Shift", Shift.value)});
         return Long();
       }
       return Long(value >> Shift.value);
@@ -1547,7 +1547,7 @@ class Long{
         const auto Raw = NumberDetail::RawOf(Degree);
         if(Raw > 0){
           if(value < 0 && Raw % 2 == 0){
-            LogError("Number.h", "Long::root", "Detected negative value with even degree while computing root.");
+            LogError("Type.h", "Long::root", "Detected negative value with even degree while computing root.", {DEBUG_VAR(value), MakeVar("Degree", Raw)});
             return Long();
           }
           const uint64_t Magnitude = value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
@@ -1660,7 +1660,7 @@ class Long{
 };
 
 /**
- * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero with `LogError`.
+ * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero.
  */
 class Float{
   private:
@@ -1695,9 +1695,9 @@ class Float{
       } else {
         value = static_cast<float>(Other.raw());
         if(Other.raw() > static_cast<double>(max))
-          LogError("Number.h", "Float(T)", "Detected overflow while converting value.");
+          LogError("Type.h", "Float(T)", "Detected overflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
         else if(Other.raw() < static_cast<double>(min))
-          LogError("Number.h", "Float(T)", "Detected underflow while converting value.");
+          LogError("Type.h", "Float(T)", "Detected underflow while converting value.", {MakeVar("Other.raw()", Other.raw()), DEBUG_VAR(min), DEBUG_VAR(max)});
       }
     }
     /**
@@ -1709,11 +1709,11 @@ class Float{
     constexpr Float(T Other) noexcept : value(0){
       const NumberDetail::ConvertStatus Status = NumberDetail::Convert(Other, value);
       if(Status == NumberDetail::ConvertStatus::Overflow)
-        LogError("Number.h", "Float(T)", "Detected overflow while converting value.");
+        LogError("Type.h", "Float(T)", "Detected overflow while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
       else if(Status == NumberDetail::ConvertStatus::Underflow)
-        LogError("Number.h", "Float(T)", "Detected underflow while converting value.");
+        LogError("Type.h", "Float(T)", "Detected underflow while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
       else if(Status == NumberDetail::ConvertStatus::Invalid)
-        LogError("Number.h", "Float(T)", "Detected invalid value while converting value.");
+        LogError("Type.h", "Float(T)", "Detected invalid value while converting value.", {DEBUG_VAR(Other), DEBUG_VAR(min), DEBUG_VAR(max)});
     }
     // --- Accessors ---
     /**
@@ -1752,7 +1752,7 @@ class Float{
      */
     Float operator/ (const Float& Other) const noexcept{
       if(Other.value == 0.0f){
-        LogError("Number.h", "Float::operator/", "Detected division by zero.");
+        LogError("Type.h", "Float::operator/", "Detected division by zero.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Float();
       }
       return Float(value / Other.value);
@@ -1870,9 +1870,9 @@ class Float{
       NumberDetail::RootStatus Status = NumberDetail::RootStatus::Ok;
       const float Result = NumberDetail::FloatRoot(value, static_cast<float>(NumberDetail::RawOf(Degree)), Status);
       if(Status == NumberDetail::RootStatus::ZeroDegree)
-        LogError("Number.h", "Float::root", "Detected zero degree while computing root.");
+        LogError("Type.h", "Float::root", "Detected zero degree while computing root.", {DEBUG_VAR(value), MakeVar("Degree", NumberDetail::RawOf(Degree))});
       else if(Status == NumberDetail::RootStatus::NegativeValue)
-        LogError("Number.h", "Float::root", "Detected negative value with even or fractional degree while computing root.");
+        LogError("Type.h", "Float::root", "Detected negative value with even or fractional degree while computing root.", {DEBUG_VAR(value), MakeVar("Degree", NumberDetail::RawOf(Degree))});
       return Float(Result);
     }
     /**
@@ -1977,7 +1977,7 @@ class Float{
 };
 
 /**
- * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero with `LogError`.
+ * @brief Checked wrappers of int16, int32, int64, float and double. They support all arithmetic, bitwise (integral only), comparison and stream operators, mixing with each other and with standard types, and report overflow and division by zero.
  */
 class Double{
   private:
@@ -2044,7 +2044,7 @@ class Double{
      */
     Double operator/ (const Double& Other) const noexcept{
       if(Other.value == 0.0){
-        LogError("Number.h", "Double::operator/", "Detected division by zero.");
+        LogError("Type.h", "Double::operator/", "Detected division by zero.", {DEBUG_VAR(value), MakeVar("Other", Other.value)});
         return Double();
       }
       return Double(value / Other.value);
@@ -2162,9 +2162,9 @@ class Double{
       NumberDetail::RootStatus Status = NumberDetail::RootStatus::Ok;
       const double Result = NumberDetail::FloatRoot(value, static_cast<double>(NumberDetail::RawOf(Degree)), Status);
       if(Status == NumberDetail::RootStatus::ZeroDegree)
-        LogError("Number.h", "Double::root", "Detected zero degree while computing root.");
+        LogError("Type.h", "Double::root", "Detected zero degree while computing root.", {DEBUG_VAR(value), MakeVar("Degree", NumberDetail::RawOf(Degree))});
       else if(Status == NumberDetail::RootStatus::NegativeValue)
-        LogError("Number.h", "Double::root", "Detected negative value with even or fractional degree while computing root.");
+        LogError("Type.h", "Double::root", "Detected negative value with even or fractional degree while computing root.", {DEBUG_VAR(value), MakeVar("Degree", NumberDetail::RawOf(Degree))});
       return Double(Result);
     }
     /**

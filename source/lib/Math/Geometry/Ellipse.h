@@ -27,7 +27,7 @@ struct Ellipse{
    */
   Ellipse(Point _center, Double _radiusX, Double _radiusY, Double _rotation = 0) : center(_center), radiusX(_radiusX), radiusY(_radiusY), rotation(_rotation){
     if(radiusX < 0 || radiusY < 0){
-      LogError("Ellipse.h", "Ellipse(Point, Double, Double, Double)", "Radii must not be negative.");
+      LogError("Ellipse.h", "Ellipse(Point, Double, Double, Double)", "Radii must not be negative.", {DEBUG_VAR(radiusX), DEBUG_VAR(radiusY)});
       radiusX = Abs(radiusX);
       radiusY = Abs(radiusY);
     }
@@ -153,7 +153,7 @@ struct Ellipse{
    */
   bool contains(const Point& P) const{
     if(radiusX <= GeometryEpsilon || radiusY <= GeometryEpsilon){
-      LogError("Ellipse.h", "Ellipse::contains(Point)", "The ellipse has a zero radius.");
+      LogError("Ellipse.h", "Ellipse::contains(Point)", "The ellipse has a zero radius.", {DEBUG_VAR(radiusX), DEBUG_VAR(radiusY), MakeVar("P.x", P.x), MakeVar("P.y", P.y)});
       return false;
     }
     Point Local = toLocal(P);
@@ -170,7 +170,7 @@ struct Ellipse{
   Point closestBoundaryPoint(const Point& P) const{
     Point Local = toLocal(P);
     if(radiusX <= GeometryEpsilon || radiusY <= GeometryEpsilon){
-      LogError("Ellipse.h", "Ellipse::closestBoundaryPoint(Point)", "The ellipse has a zero radius.");
+      LogError("Ellipse.h", "Ellipse::closestBoundaryPoint(Point)", "The ellipse has a zero radius.", {DEBUG_VAR(radiusX), DEBUG_VAR(radiusY), MakeVar("P.x", P.x), MakeVar("P.y", P.y)});
       return center;
     }
     Double X = Abs(Local.x), Y = Abs(Local.y);

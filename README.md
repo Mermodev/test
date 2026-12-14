@@ -47,3 +47,9 @@ This is a folder for all helper libraries no matter how small or how big.
 
 ## main.cpp
 This is the file that will run the game.
+
+# Enemy test (branch Enemy)
+The adaptive enemy lives in `source/game/enemy/` (`EnemyData.h` loads the data, `AI/` is the decision logic, `Enemy.h` the body and states, `train/` the learning and tuning tools). `source/engine/Hitbox.h` holds the polygon hitboxes and `source/game/Sprite.h` the sprite sheet loader.
+Everything needed to try it without the engine is in `source/enemy_temp/` (X11 window, player, level, menu), temporary placeholder code. The enemy never includes it.
+Data: `assets/test_enemy/enemies/<name>/` (`enemy.ini` and `sprite.spr` for knight, berserker, warden, assassin, brute, duelist), `assets/levels/*.dat`, `assets/objects/*.obj`, `assets/test_enemy/policy.bin`.
+Build and run with CMake (`enemy_test`, `enemy_smoke_test`, `train_data`, `train_policy`, `tune_ai`) or with the `Makefile` (`make demo`, `make test`, `make train`). More in `source/game/README.md` and `source/enemy_temp/README.md`.

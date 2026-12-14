@@ -77,7 +77,7 @@ inline Double MakeInf(){
  */
 inline Double ReduceAngle(Double X){
   if(X != X || TrigAbs(X) > 9e18){
-    LogError("Trigonometry.h", "ReduceAngle(Double)", "Detected invalid or too large angle.");
+    LogError("Trigonometry.h", "ReduceAngle(Double)", "Detected invalid or too large angle.", {DEBUG_VAR(X)});
     return MakeNan();
   }
   Long K = Long(X / TwoPi);
@@ -98,7 +98,7 @@ inline Double ReduceAngle(Double X){
  */
 inline Double Sqrt(Double X){
   if(X != X || X < 0){
-    LogError("Trigonometry.h", "Sqrt(Double)", "Detected negative or invalid value while computing square root.");
+    LogError("Trigonometry.h", "Sqrt(Double)", "Detected negative or invalid value while computing square root.", {DEBUG_VAR(X)});
     return MakeNan();
   }
   if(X == 0)
@@ -123,11 +123,11 @@ inline Double Exp(Double X){
   if(X != X)
     return X;
   if(X > 709.78){
-    LogError("Trigonometry.h", "Exp(Double)", "Detected overflow while computing exponent.");
+    LogError("Trigonometry.h", "Exp(Double)", "Detected overflow while computing exponent.", {DEBUG_VAR(X)});
     return MakeInf();
   }
   if(X < -745.0){
-    LogError("Trigonometry.h", "Exp(Double)", "Detected underflow while computing exponent.");
+    LogWarning("Trigonometry.h", "Exp(Double)", "Detected underflow while computing exponent.", {DEBUG_VAR(X)});
     return 0;
   }
   Long K = Long(X / Ln2 + (X < 0 ? -0.5 : 0.5));
@@ -157,11 +157,11 @@ inline Double Exp(Double X){
  */
 inline Double Log(Double X){
   if(X != X || X < 0){
-    LogError("Trigonometry.h", "Log(Double)", "Detected negative or invalid value while computing logarithm.");
+    LogError("Trigonometry.h", "Log(Double)", "Detected negative or invalid value while computing logarithm.", {DEBUG_VAR(X)});
     return MakeNan();
   }
   if(X == 0){
-    LogError("Trigonometry.h", "Log(Double)", "Detected zero while computing logarithm.");
+    LogError("Trigonometry.h", "Log(Double)", "Detected zero while computing logarithm.", {DEBUG_VAR(X)});
     return -MakeInf();
   }
   Long K = 0;
@@ -241,7 +241,10 @@ inline Double Cos(Double X){
  * @return The tangent.
  */
 inline Double Tan(Double X){
-  return Sin(X) / Cos(X);
+  Double Cosine = Cos(X);
+  if(Abs(Cosine) <= Epsilon)
+    LogWarning("Trigonometry.h", "Tan(Double)", "Detected an angle next to an odd multiple of Pi / 2, the result is huge.", {DEBUG_VAR(X), DEBUG_VAR(Cosine)});
+  return Sin(X) / Cosine;
 }
 
 /**
@@ -251,7 +254,10 @@ inline Double Tan(Double X){
  * @return The secant.
  */
 inline Double Sec(Double X){
-  return 1.0 / Cos(X);
+  Double Cosine = Cos(X);
+  if(Abs(Cosine) <= Epsilon)
+    LogWarning("Trigonometry.h", "Sec(Double)", "Detected an angle next to an odd multiple of Pi / 2, the result is huge.", {DEBUG_VAR(X), DEBUG_VAR(Cosine)});
+  return 1.0 / Cosine;
 }
 
 /**
@@ -261,7 +267,10 @@ inline Double Sec(Double X){
  * @return The cosecant.
  */
 inline Double Csc(Double X){
-  return 1.0 / Sin(X);
+  Double Sine = Sin(X);
+  if(Abs(Sine) <= Epsilon)
+    LogWarning("Trigonometry.h", "Csc(Double)", "Detected an angle next to a multiple of Pi, the result is huge.", {DEBUG_VAR(X), DEBUG_VAR(Sine)});
+  return 1.0 / Sine;
 }
 
 /**
@@ -271,7 +280,10 @@ inline Double Csc(Double X){
  * @return The cotangent.
  */
 inline Double Cot(Double X){
-  return Cos(X) / Sin(X);
+  Double Sine = Sin(X);
+  if(Abs(Sine) <= Epsilon)
+    LogWarning("Trigonometry.h", "Cot(Double)", "Detected an angle next to a multiple of Pi, the result is huge.", {DEBUG_VAR(X), DEBUG_VAR(Sine)});
+  return Cos(X) / Sine;
 }
 
 /**
@@ -391,6 +403,7 @@ inline Double Atan2(Double Y, Double X){
     return HalfPi;
   if(Y < 0)
     return -HalfPi;
+  LogWarning("Trigonometry.h", "Atan2(Double, Double)", "Both arguments are zero, the angle is undefined and 0 is returned.", {DEBUG_VAR(Y), DEBUG_VAR(X)});
   return 0;
 }
 
@@ -402,7 +415,7 @@ inline Double Atan2(Double Y, Double X){
  */
 inline Double Asin(Double X){
   if(X != X || X > 1.0 || X < -1.0){
-    LogError("Trigonometry.h", "Asin(Double)", "Argument must be in range [-1, 1].");
+    LogError("Trigonometry.h", "Asin(Double)", "Argument must be in range [-1, 1].", {DEBUG_VAR(X)});
     return MakeNan();
   }
   return Atan2(X, Sqrt(1.0 - X * X));
@@ -416,7 +429,7 @@ inline Double Asin(Double X){
  */
 inline Double Acos(Double X){
   if(X != X || X > 1.0 || X < -1.0){
-    LogError("Trigonometry.h", "Acos(Double)", "Argument must be in range [-1, 1].");
+    LogError("Trigonometry.h", "Acos(Double)", "Argument must be in range [-1, 1].", {DEBUG_VAR(X)});
     return MakeNan();
   }
   return Atan2(Sqrt(1.0 - X * X), X);
@@ -488,7 +501,7 @@ inline Double Asinh(Double X){
  */
 inline Double Acosh(Double X){
   if(X != X || X < 1.0){
-    LogError("Trigonometry.h", "Acosh(Double)", "Argument must be at least 1.");
+    LogError("Trigonometry.h", "Acosh(Double)", "Argument must be at least 1.", {DEBUG_VAR(X)});
     return MakeNan();
   }
   return Log(X + Sqrt(X * X - 1.0));
@@ -502,15 +515,15 @@ inline Double Acosh(Double X){
  */
 inline Double Atanh(Double X){
   if(X != X || X > 1.0 || X < -1.0){
-    LogError("Trigonometry.h", "Atanh(Double)", "Argument must be in range [-1, 1].");
+    LogError("Trigonometry.h", "Atanh(Double)", "Argument must be in range [-1, 1].", {DEBUG_VAR(X)});
     return MakeNan();
   }
   if(X == 1.0){
-    LogError("Trigonometry.h", "Atanh(Double)", "Detected overflow at positive boundary.");
+    LogError("Trigonometry.h", "Atanh(Double)", "Detected overflow at positive boundary.", {DEBUG_VAR(X)});
     return MakeInf();
   }
   if(X == -1.0){
-    LogError("Trigonometry.h", "Atanh(Double)", "Detected underflow at negative boundary.");
+    LogError("Trigonometry.h", "Atanh(Double)", "Detected underflow at negative boundary.", {DEBUG_VAR(X)});
     return -MakeInf();
   }
   if(TrigAbs(X) < 1e-4)
@@ -572,7 +585,7 @@ inline Double Pow(Double Base, Double Exponent){
     return 1;
   if(Base == 0){
     if(Exponent < 0){
-      LogError("Trigonometry.h", "Pow(Double, Double)", "Zero cannot be raised to a negative power.");
+      LogError("Trigonometry.h", "Pow(Double, Double)", "Zero cannot be raised to a negative power.", {DEBUG_VAR(Base), DEBUG_VAR(Exponent)});
       return MakeInf();
     }
     return 0;
@@ -582,7 +595,7 @@ inline Double Pow(Double Base, Double Exponent){
       Double Magnitude = Exp(Exponent * Log(-Base));
       return (Long(Exponent) % 2 == 0) ? Magnitude : -Magnitude;
     }
-    LogError("Trigonometry.h", "Pow(Double, Double)", "Negative base requires an integer exponent.");
+    LogError("Trigonometry.h", "Pow(Double, Double)", "Negative base requires an integer exponent.", {DEBUG_VAR(Base), DEBUG_VAR(Exponent)});
     return MakeNan();
   }
   return Exp(Exponent * Log(Base));

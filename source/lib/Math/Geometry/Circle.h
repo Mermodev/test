@@ -25,7 +25,7 @@ struct Circle{
    */
   Circle(Point _center, Double _radius) : center(_center), radius(_radius){
     if(radius < 0){
-      LogError("Circle.h", "Circle(Point, Double)", "Radius must not be negative.");
+      LogError("Circle.h", "Circle(Point, Double)", "Radius must not be negative.", {DEBUG_VAR(_radius)});
       radius = 0;
     }
   }
@@ -52,7 +52,7 @@ struct Circle{
   static Circle circumscribed(Point A, Point B, Point C){
     Double D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
     if(Abs(D) <= GeometryEpsilon){
-      LogError("Circle.h", "Circle::circumscribed(Point, Point, Point)", "The points are collinear.");
+      LogError("Circle.h", "Circle::circumscribed(Point, Point, Point)", "The points are collinear.", {MakeVar("A.x", A.x), MakeVar("A.y", A.y), MakeVar("B.x", B.x), MakeVar("B.y", B.y), MakeVar("C.x", C.x), MakeVar("C.y", C.y)});
       return Circle();
     }
     Double A2 = A.x * A.x + A.y * A.y;

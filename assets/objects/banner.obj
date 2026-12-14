@@ -1,0 +1,6 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A hanging banner.
+[object]
+kind = decor
+size = 1 3
+color = 150 40 50

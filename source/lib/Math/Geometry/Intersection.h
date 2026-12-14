@@ -55,7 +55,7 @@ namespace GeometryDetail{
   inline pair<bool, vector<Point>> LinearIntersect(const Linear& A, const Linear& B){
     vector<Point> Points;
     if(A.direction.lengthSquared() <= GeometryEpsilon * GeometryEpsilon || B.direction.lengthSquared() <= GeometryEpsilon * GeometryEpsilon){
-      LogError("Intersection.h", "LinearIntersect(Linear, Linear)", "A line, ray or segment has a zero-length direction.");
+      LogError("Intersection.h", "LinearIntersect(Linear, Linear)", "A line, ray or segment has a zero-length direction.", {MakeVar("A.direction.x", A.direction.x), MakeVar("A.direction.y", A.direction.y), MakeVar("B.direction.x", B.direction.x), MakeVar("B.direction.y", B.direction.y)});
       return make_pair(false, Points);
     }
     Double Cross = A.direction.cross(B.direction);
@@ -94,7 +94,7 @@ namespace GeometryDetail{
   inline vector<Double> CircleRoots(const Linear& Shape, const Point& Center, Double Radius){
     vector<Double> Roots;
     if(Shape.direction.lengthSquared() <= GeometryEpsilon * GeometryEpsilon){
-      LogError("Intersection.h", "CircleRoots(Linear, Point, Double)", "A line, ray or segment has a zero-length direction.");
+      LogError("Intersection.h", "CircleRoots(Linear, Point, Double)", "A line, ray or segment has a zero-length direction.", {MakeVar("Shape.direction.x", Shape.direction.x), MakeVar("Shape.direction.y", Shape.direction.y), DEBUG_VAR(Radius)});
       return Roots;
     }
     Vector2 Offset = Shape.origin - Center;
@@ -122,7 +122,7 @@ namespace GeometryDetail{
   inline vector<Double> EllipseRoots(const Linear& Shape, const Ellipse& Round){
     vector<Double> Roots;
     if(Round.radiusX <= GeometryEpsilon || Round.radiusY <= GeometryEpsilon){
-      LogError("Intersection.h", "EllipseRoots(Linear, Ellipse)", "The ellipse has a zero radius.");
+      LogError("Intersection.h", "EllipseRoots(Linear, Ellipse)", "The ellipse has a zero radius.", {MakeVar("Round.radiusX", Round.radiusX), MakeVar("Round.radiusY", Round.radiusY)});
       return Roots;
     }
     Point Local = Round.toLocal(Shape.origin);

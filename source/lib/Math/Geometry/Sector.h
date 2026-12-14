@@ -27,11 +27,11 @@ struct Sector{
    */
   Sector(Point _center, Double _radius, Double _startAngle, Double _sweep) : center(_center), radius(_radius), startAngle(_startAngle), sweep(_sweep){
     if(radius < 0){
-      LogError("Sector.h", "Sector(Point, Double, Double, Double)", "Radius must not be negative.");
+      LogError("Sector.h", "Sector(Point, Double, Double, Double)", "Radius must not be negative.", {DEBUG_VAR(_radius)});
       radius = 0;
     }
     if(Abs(sweep) > TwoPi){
-      LogError("Sector.h", "Sector(Point, Double, Double, Double)", "Sweep must not exceed a full turn.");
+      LogError("Sector.h", "Sector(Point, Double, Double, Double)", "Sweep must not exceed a full turn.", {DEBUG_VAR(_sweep)});
       sweep = Clamp(sweep, -TwoPi, TwoPi);
     }
   }

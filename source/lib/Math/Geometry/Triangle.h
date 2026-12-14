@@ -131,7 +131,7 @@ struct Triangle{
     Double LenC = a.distance(b);
     Double Sum = LenA + LenB + LenC;
     if(Sum <= GeometryEpsilon){
-      LogError("Triangle.h", "Triangle::incenter()", "The triangle is degenerate.");
+      LogError("Triangle.h", "Triangle::incenter()", "The triangle is degenerate.", {MakeVar("a.x", a.x), MakeVar("a.y", a.y), MakeVar("b.x", b.x), MakeVar("b.y", b.y), MakeVar("c.x", c.x), MakeVar("c.y", c.y)});
       return a;
     }
     return Point((LenA * a.x + LenB * b.x + LenC * c.x) / Sum, (LenA * a.y + LenB * b.y + LenC * c.y) / Sum);
@@ -144,7 +144,7 @@ struct Triangle{
   Double inradius() const{
     Double Sum = perimeter();
     if(Sum <= GeometryEpsilon){
-      LogError("Triangle.h", "Triangle::inradius()", "The triangle is degenerate.");
+      LogError("Triangle.h", "Triangle::inradius()", "The triangle is degenerate.", {MakeVar("a.x", a.x), MakeVar("a.y", a.y), MakeVar("b.x", b.x), MakeVar("b.y", b.y), MakeVar("c.x", c.x), MakeVar("c.y", c.y)});
       return 0;
     }
     return 2 * area() / Sum;
@@ -177,7 +177,7 @@ struct Triangle{
   array<Double, 3> barycentric(const Point& P) const{
     Double Total = (b - a).cross(c - a);
     if(Abs(Total) <= GeometryEpsilon * GeometryEpsilon){
-      LogError("Triangle.h", "Triangle::barycentric(Point)", "The triangle is degenerate.");
+      LogError("Triangle.h", "Triangle::barycentric(Point)", "The triangle is degenerate.", {MakeVar("a.x", a.x), MakeVar("a.y", a.y), MakeVar("b.x", b.x), MakeVar("b.y", b.y), MakeVar("c.x", c.x), MakeVar("c.y", c.y)});
       return {0, 0, 0};
     }
     Double U = (c - b).cross(P - b) / Total;

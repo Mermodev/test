@@ -18,6 +18,7 @@ inline Polygon ConvexHull(vector<Point> Vertices){
     if(Orientation(Vertices[0], Vertices[1], Vertices[i]) != Direction::Collinear)
       Line = false;
   if(Line){
+    LogWarning("ConvexHull.h", "ConvexHull(vector<Point>)", "All points are collinear, only the two extreme points are returned.", {DEBUG_VAR(N)});
     auto Ends = minmax_element(Vertices.begin(), Vertices.end());
     return Polygon(vector<Point>{*Ends.first, *Ends.second});
   }

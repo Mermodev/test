@@ -1,0 +1,6 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A torch on the wall.
+[object]
+kind = decor
+size = 0.5 1
+color = 235 150 60

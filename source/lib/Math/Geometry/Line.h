@@ -151,7 +151,7 @@ struct Line{
   Double parameterOf(const Point&P) const{
     Double Denominator = direction.lengthSquared();
     if(Denominator == 0){
-      LogError("Line.h", "Line::parameterOf", "The line has a zero-length direction.");
+      LogError("Line.h", "Line::parameterOf", "The line has a zero-length direction.", {MakeVar("direction.x", direction.x), MakeVar("direction.y", direction.y)});
       return 0;
     }
     return (P - origin).dot(direction) / Denominator;
@@ -174,7 +174,7 @@ struct Line{
   Double signedDistance(const Point&P) const{
     Double Length = direction.length();
     if(Length == 0){
-      LogError("Line.h", "Line::signedDistance", "The line has a zero-length direction.");
+      LogError("Line.h", "Line::signedDistance", "The line has a zero-length direction.", {MakeVar("direction.x", direction.x), MakeVar("direction.y", direction.y)});
       return 0;
     }
     return direction.cross(P - origin) / Length;
