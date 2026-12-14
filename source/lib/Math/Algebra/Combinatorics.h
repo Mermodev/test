@@ -16,14 +16,14 @@ template<typename T>
 T Factorial(T N){
   static_assert(NumberDetail::IsNumber<T> && T::isInteger, "Factorial works only on Short, Integer and Long.");
   if(N < 0){
-    LogError("Combinatorics.h", "Factorial(T)", "Argument must not be negative.");
+    LogError("Combinatorics.h", "Factorial(T)", "Argument must not be negative.", {DEBUG_VAR(N)});
     return T(0);
   }
   unsigned __int128 Out = 1;
   for(int64_t i = 2; i <= int64_t(N.raw()); i++){
     Out *= i;
     if(Out > (unsigned __int128)T::max){
-      LogError("Combinatorics.h", "Factorial(T)", "Detected overflow while computing factorial.");
+      LogError("Combinatorics.h", "Factorial(T)", "Detected overflow while computing factorial.", {DEBUG_VAR(N), DEBUG_VAR(i)});
       return T(T::max);
     }
   }
@@ -40,7 +40,7 @@ T Factorial(T N){
 template<typename T>
 T FactorialMod(T N, T Mod){
   if(N < 0){
-    LogError("Combinatorics.h", "FactorialMod(T, T)", "Argument must not be negative.");
+    LogError("Combinatorics.h", "FactorialMod(T, T)", "Argument must not be negative.", {DEBUG_VAR(N), DEBUG_VAR(Mod)});
     return T(0);
   }
   T Out = Modulo(T(1), Mod);
@@ -61,11 +61,11 @@ template<typename T>
 T Binomial(T N, T K){
   static_assert(NumberDetail::IsNumber<T> && T::isInteger, "Binomial works only on Short, Integer and Long.");
   if(N < 0){
-    LogError("Combinatorics.h", "Binomial(T, T)", "The base must not be negative.");
+    LogError("Combinatorics.h", "Binomial(T, T)", "The base must not be negative.", {DEBUG_VAR(N), DEBUG_VAR(K)});
     return T(0);
   }
   if(K < 0){
-    LogError("Combinatorics.h", "Binomial(T, T)", "The choice count must not be negative.");
+    LogError("Combinatorics.h", "Binomial(T, T)", "The choice count must not be negative.", {DEBUG_VAR(N), DEBUG_VAR(K)});
     return T(0);
   }
   if(K > N)
@@ -76,7 +76,7 @@ T Binomial(T N, T K){
   for(int64_t i = 1; i <= int64_t(K.raw()); i++){
     Out = Out * (unsigned __int128)(uint64_t(int64_t(N.raw()) - int64_t(K.raw()) + i)) / (unsigned __int128)i;
     if(Out > (unsigned __int128)T::max){
-      LogError("Combinatorics.h", "Binomial(T, T)", "Detected overflow while computing binomial.");
+      LogError("Combinatorics.h", "Binomial(T, T)", "Detected overflow while computing binomial.", {DEBUG_VAR(N), DEBUG_VAR(K), DEBUG_VAR(i)});
       return T(T::max);
     }
   }
@@ -95,11 +95,11 @@ T Binomial(T N, T K){
 template<typename T>
 T BinomialMod(T N, T K, T Mod){
   if(N < 0 || K < 0){
-    LogError("Combinatorics.h", "BinomialMod(T, T, T)", "The base and the choice count must not be negative.");
+    LogError("Combinatorics.h", "BinomialMod(T, T, T)", "The base and the choice count must not be negative.", {DEBUG_VAR(N), DEBUG_VAR(K), DEBUG_VAR(Mod)});
     return T(0);
   }
   if(Mod < 2 || !IsPrime(Mod)){
-    LogError("Combinatorics.h", "BinomialMod(T, T, T)", "The modulus must be a prime number.");
+    LogError("Combinatorics.h", "BinomialMod(T, T, T)", "The modulus must be a prime number.", {DEBUG_VAR(Mod)});
     return T(0);
   }
   if(K > N)
@@ -135,7 +135,7 @@ template<typename T>
 vector<T> PascalRow(T N){
   vector<T> Out;
   if(N < 0){
-    LogError("Combinatorics.h", "PascalRow(T)", "The row index must not be negative.");
+    LogError("Combinatorics.h", "PascalRow(T)", "The row index must not be negative.", {DEBUG_VAR(N)});
     return Out;
   }
   for(T K = 0; K <= N; K++)
@@ -155,7 +155,7 @@ template<typename T>
 T Permutations(T N, T K){
   static_assert(NumberDetail::IsNumber<T> && T::isInteger, "Permutations works only on Short, Integer and Long.");
   if(N < 0 || K < 0){
-    LogError("Combinatorics.h", "Permutations(T, T)", "The base and the choice count must not be negative.");
+    LogError("Combinatorics.h", "Permutations(T, T)", "The base and the choice count must not be negative.", {DEBUG_VAR(N), DEBUG_VAR(K)});
     return T(0);
   }
   if(K > N)
@@ -164,7 +164,7 @@ T Permutations(T N, T K){
   for(int64_t i = 0; i < int64_t(K.raw()); i++){
     Out *= (uint64_t)(int64_t(N.raw()) - i);
     if(Out > (unsigned __int128)T::max){
-      LogError("Combinatorics.h", "Permutations(T, T)", "Detected overflow while computing permutations.");
+      LogError("Combinatorics.h", "Permutations(T, T)", "Detected overflow while computing permutations.", {DEBUG_VAR(N), DEBUG_VAR(K), DEBUG_VAR(i)});
       return T(T::max);
     }
   }
@@ -181,14 +181,14 @@ template<typename T>
 T Catalan(T N){
   static_assert(NumberDetail::IsNumber<T> && T::isInteger, "Catalan works only on Short, Integer and Long.");
   if(N < 0){
-    LogError("Combinatorics.h", "Catalan(T)", "Argument must not be negative.");
+    LogError("Combinatorics.h", "Catalan(T)", "Argument must not be negative.", {DEBUG_VAR(N)});
     return T(0);
   }
   unsigned __int128 Out = 1;
   for(int64_t i = 0; i < int64_t(N.raw()); i++){
     Out = Out * (unsigned __int128)(2 * (2 * i + 1)) / (unsigned __int128)(i + 2);
     if(Out > (unsigned __int128)T::max){
-      LogError("Combinatorics.h", "Catalan(T)", "Detected overflow while computing Catalan number.");
+      LogError("Combinatorics.h", "Catalan(T)", "Detected overflow while computing Catalan number.", {DEBUG_VAR(N), DEBUG_VAR(i)});
       return T(T::max);
     }
   }
@@ -208,7 +208,7 @@ inline Long Fibonacci(Long N){
   const bool Negative = N < 0;
   const Long Index = Negative ? -N : N;
   if(Index > 92){
-    LogError("Combinatorics.h", "Fibonacci(Long)", "Detected overflow, the index must be in range [-92, 92].");
+    LogError("Combinatorics.h", "Fibonacci(Long)", "Detected overflow, the index must be in range [-92, 92].", {DEBUG_VAR(N), DEBUG_VAR(Index)});
     return Long(0);
   }
   Matrix<Long> Step({{1, 1}, {1, 0}});
@@ -225,11 +225,11 @@ inline Long Fibonacci(Long N){
  */
 inline Long FibonacciMod(Long N, Long Mod){
   if(N < 0){
-    LogError("Combinatorics.h", "FibonacciMod(Long, Long)", "Index must not be negative.");
+    LogError("Combinatorics.h", "FibonacciMod(Long, Long)", "Index must not be negative.", {DEBUG_VAR(N), DEBUG_VAR(Mod)});
     return Long(0);
   }
   if(Mod <= 0){
-    LogError("Combinatorics.h", "FibonacciMod(Long, Long)", "Modulus must be a positive number.");
+    LogError("Combinatorics.h", "FibonacciMod(Long, Long)", "Modulus must be a positive number.", {DEBUG_VAR(N), DEBUG_VAR(Mod)});
     return Long(0);
   }
   Long Base[2][2] = {{Modulo(Long(1), Mod), Modulo(Long(1), Mod)}, {Modulo(Long(1), Mod), Long(0)}};

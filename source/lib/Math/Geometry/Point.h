@@ -100,7 +100,7 @@ struct Point{
    */
   Point operator/ (const Double&Scalar) const{
     if(Scalar == 0){
-      LogError("Point.h", "Point::operator/", "Detected division by zero.");
+      LogError("Point.h", "Point::operator/", "Detected division by zero.", {DEBUG_VAR(Scalar)});
       return Point();
     }
     return Point(x / Scalar, y / Scalar);

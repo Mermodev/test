@@ -28,7 +28,7 @@ struct Rectangle{
    */
   Rectangle(Point _center, Double _width, Double _height, Double _rotation = 0) : center(_center), width(_width), height(_height), rotation(_rotation){
     if(width < 0 || height < 0){
-      LogError("Rectangle.h", "Rectangle(Point, Double, Double, Double)", "Width and height must not be negative.");
+      LogError("Rectangle.h", "Rectangle(Point, Double, Double, Double)", "Width and height must not be negative.", {DEBUG_VAR(_width), DEBUG_VAR(_height)});
       width = Abs(width);
       height = Abs(height);
     }

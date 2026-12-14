@@ -142,7 +142,7 @@ class Random{
      */
     bool chance(Double Probability){
       if(Probability < 0 || Probability > 1){
-        LogError("Random.h", "Random::chance", "Probability must be in range [0, 1].");
+        LogError("Random.h", "Random::chance", "Probability must be in range [0, 1].", {DEBUG_VAR(Probability)});
         return false;
       }
       return nextUnit() < Probability.raw();
@@ -175,7 +175,7 @@ class Random{
     T range(const T& A, const T& B){
       requireNumber<T>();
       if(A > B){
-        LogError("Random.h", "Random::range(T, T)", "Low bound is greater than high bound.");
+        LogError("Random.h", "Random::range(T, T)", "Low bound is greater than high bound.", {DEBUG_VAR(A), DEBUG_VAR(B)});
         return A;
       }
       if constexpr(T::isInteger){
@@ -231,7 +231,7 @@ class Random{
     T normal(const T& Mean, const T& StdDev){
       requireNumber<T>();
       if(StdDev < 0){
-        LogError("Random.h", "Random::normal(T, T)", "Standard deviation must not be negative.");
+        LogError("Random.h", "Random::normal(T, T)", "Standard deviation must not be negative.", {DEBUG_VAR(Mean), DEBUG_VAR(StdDev)});
         return Mean;
       }
       double Value = static_cast<double>(Mean.raw()) + static_cast<double>(StdDev.raw()) * nextNormal();
@@ -257,7 +257,7 @@ class Random{
     T normalClamped(const T& Mean, const T& StdDev, const T& Low, const T& High){
       requireNumber<T>();
       if(Low > High){
-        LogError("Random.h", "Random::normalClamped(T, T, T, T)", "Low bound is greater than high bound.");
+        LogError("Random.h", "Random::normalClamped(T, T, T, T)", "Low bound is greater than high bound.", {DEBUG_VAR(Mean), DEBUG_VAR(StdDev), DEBUG_VAR(Low), DEBUG_VAR(High)});
         return Low;
       }
       for(int i = 0; i < 64; i++){
@@ -265,6 +265,7 @@ class Random{
         if(Value >= Low && Value <= High)
           return Value;
       }
+      LogWarning("Random.h", "Random::normalClamped(T, T, T, T)", "No sample landed in the range after 64 tries, the last one was clamped.", {DEBUG_VAR(Mean), DEBUG_VAR(StdDev), DEBUG_VAR(Low), DEBUG_VAR(High)});
       return Clamp(normal(Mean, StdDev), Low, High);
     }
     // --- Weighted choice ---
@@ -277,20 +278,20 @@ class Random{
     template<typename W>
     int weightedIndex(const vector<W>& Weights){
       if(Weights.empty()){
-        LogError("Random.h", "Random::weightedIndex", "Weights cannot be empty.");
+        LogError("Random.h", "Random::weightedIndex", "Weights cannot be empty.", {MakeVar("Weights.size()", Weights.size())});
         return -1;
       }
       double Total = 0.0;
       for(const W& Weight : Weights){
         const double Value = weightToDouble(Weight);
         if(Value < 0 || Value != Value){
-          LogError("Random.h", "Random::weightedIndex", "Weights must not be negative.");
+          LogError("Random.h", "Random::weightedIndex", "Weights must not be negative.", {MakeVar("Weights.size()", Weights.size()), DEBUG_VAR(Value), DEBUG_VAR(Total)});
           return -1;
         }
         Total += Value;
       }
       if(Total <= 0.0){
-        LogError("Random.h", "Random::weightedIndex", "Total weight must be positive.");
+        LogError("Random.h", "Random::weightedIndex", "Total weight must be positive.", {MakeVar("Weights.size()", Weights.size()), DEBUG_VAR(Total)});
         return -1;
       }
       double Target = nextUnit() * Total;
@@ -333,7 +334,7 @@ class Random{
     template<typename T>
     T pick(const vector<T>& Items){
       if(Items.empty()){
-        LogError("Random.h", "Random::pick", "Cannot pick from an empty container.");
+        LogError("Random.h", "Random::pick", "Cannot pick from an empty container.", {MakeVar("Items.size()", Items.size())});
         return T();
       }
       return Items[range(Integer(0), Integer(int(Items.size()) - 1)).raw()];
@@ -369,6 +370,7 @@ inline Random& GlobalRandom(){
  * @param Seed Seed value.
  */
 inline void RandomSeed(uint64_t Seed){
+  LogInfo("Random.h", "RandomSeed(uint64_t)", "The global generator was seeded.", {DEBUG_VAR(Seed)});
   GlobalRandom().seed(Seed);
 }
 

@@ -13,7 +13,7 @@
 template<typename T>
 T Modulo(T Num, T Mod){
   if(Mod <= 0){
-    LogError("Modular.h", "Modulo(T, T)", "Modulus must be a positive number.");
+    LogError("Modular.h", "Modulo(T, T)", "Modulus must be a positive number.", {DEBUG_VAR(Num), DEBUG_VAR(Mod)});
     return T(0);
   }
   T Out = Num % Mod;
@@ -121,7 +121,7 @@ class Montgomery{
      */
     explicit Montgomery(Long Mod){
       if(Mod <= 1 || (Mod.raw() & 1) == 0){
-        LogError("Montgomery.h", "Montgomery(Long)", "Modulus must be an odd number greater than 1.");
+        LogError("Modular.h", "Montgomery(Long)", "Modulus must be an odd number greater than 1.", {DEBUG_VAR(Mod)});
         return;
       }
       modulus = uint64_t(Mod.raw());
@@ -209,11 +209,11 @@ class Montgomery{
      */
     Long power(Long Base, Long Exponent) const{
       if(!valid){
-        LogError("Montgomery.h", "Montgomery::power(Long, Long)", "The modulus is not valid.");
+        LogCritical("Modular.h", "Montgomery::power(Long, Long)", "The modulus is not valid.", {DEBUG_VAR(Base), DEBUG_VAR(Exponent), DEBUG_VAR(modulus)});
         return Long(0);
       }
       if(Exponent < 0){
-        LogError("Montgomery.h", "Montgomery::power(Long, Long)", "Exponent must not be negative.");
+        LogError("Modular.h", "Montgomery::power(Long, Long)", "Exponent must not be negative.", {DEBUG_VAR(Base), DEBUG_VAR(Exponent)});
         return Long(0);
       }
       Long Out = one();
@@ -240,7 +240,7 @@ class Montgomery{
 template<typename T>
 T ModPow(T Base, T Exponent, T Mod){
   if(Exponent < 0){
-    LogError("Modular.h", "ModPow(T, T, T)", "Exponent must not be negative.");
+    LogError("Modular.h", "ModPow(T, T, T)", "Exponent must not be negative.", {DEBUG_VAR(Base), DEBUG_VAR(Exponent), DEBUG_VAR(Mod)});
     return T(0);
   }
   T Out = Modulo(T(1), Mod);
@@ -266,7 +266,7 @@ T ModPow(T Base, T Exponent, T Mod){
 template<typename T>
 T SafeModPow(T Base, T Exponent, T Mod){
   if(Exponent < 0){
-    LogError("Modular.h", "SafeModPow(T, T, T)", "Exponent must not be negative.");
+    LogError("Modular.h", "SafeModPow(T, T, T)", "Exponent must not be negative.", {DEBUG_VAR(Base), DEBUG_VAR(Exponent), DEBUG_VAR(Mod)});
     return T(0);
   }
   if(Mod > 1 && (Mod & 1) != 0){
@@ -287,14 +287,14 @@ T SafeModPow(T Base, T Exponent, T Mod){
 template<typename T>
 T ModInverse(T Num, T Mod){
   if(Mod <= 0){
-    LogError("Modular.h", "ModInverse(T, T)", "Modulus must be a positive number.");
+    LogError("Modular.h", "ModInverse(T, T)", "Modulus must be a positive number.", {DEBUG_VAR(Num), DEBUG_VAR(Mod)});
     return T(0);
   }
   Num = Modulo(Num, Mod);
   pair<Long, Long> Coefficients = ExtendedGcd(Long(Num), Long(Mod));
   const Long Common = Long(Num) * Coefficients.first + Long(Mod) * Coefficients.second;
   if(Common != 1){
-    LogError("Modular.h", "ModInverse(T, T)", "The number has no inverse for this modulus.");
+    LogError("Modular.h", "ModInverse(T, T)", "The number has no inverse for this modulus.", {DEBUG_VAR(Num), DEBUG_VAR(Mod)});
     return T(0);
   }
   return Modulo(T(Coefficients.first), Mod);

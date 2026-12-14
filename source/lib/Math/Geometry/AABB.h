@@ -32,7 +32,7 @@ struct AABB{
    */
   static AABB fromCenter(Point Center, Vector2 HalfSize){
     if(HalfSize.x < 0 || HalfSize.y < 0){
-      LogError("AABB.h", "AABB::fromCenter(Point, Vector2)", "Half size must not be negative.");
+      LogError("AABB.h", "AABB::fromCenter(Point, Vector2)", "Half size must not be negative.", {MakeVar("HalfSize.x", HalfSize.x), MakeVar("HalfSize.y", HalfSize.y)});
       return AABB(Center, Center);
     }
     return AABB(Center - HalfSize, Center + HalfSize);
@@ -46,7 +46,7 @@ struct AABB{
    */
   static AABB fromPoints(const vector<Point>& Points){
     if(Points.empty()){
-      LogError("AABB.h", "AABB::fromPoints(vector<Point>)", "Point list cannot be empty.");
+      LogError("AABB.h", "AABB::fromPoints(vector<Point>)", "Point list cannot be empty.", {MakeVar("Points.size()", Points.size())});
       return AABB();
     }
     AABB Out(Points[0], Points[0]);
@@ -151,7 +151,7 @@ struct AABB{
    */
   AABB intersection(const AABB& Other) const{
     if(!overlaps(Other)){
-      LogError("AABB.h", "AABB::intersection(AABB)", "The boxes do not overlap.");
+      LogWarning("AABB.h", "AABB::intersection(AABB)", "The boxes do not overlap.", {MakeVar("min.x", min.x), MakeVar("min.y", min.y), MakeVar("max.x", max.x), MakeVar("max.y", max.y), MakeVar("Other.min.x", Other.min.x), MakeVar("Other.min.y", Other.min.y), MakeVar("Other.max.x", Other.max.x), MakeVar("Other.max.y", Other.max.y)});
       return AABB();
     }
     return AABB(Point(Max(min.x, Other.min.x), Max(min.y, Other.min.y)), Point(Min(max.x, Other.max.x), Min(max.y, Other.max.y)));
@@ -173,7 +173,7 @@ struct AABB{
    */
   AABB expanded(Double Amount) const{
     if(width() + 2 * Amount < 0 || height() + 2 * Amount < 0){
-      LogError("AABB.h", "AABB::expanded(Double)", "The box would have a negative size.");
+      LogError("AABB.h", "AABB::expanded(Double)", "The box would have a negative size.", {DEBUG_VAR(Amount)});
       return *this;
     }
     return AABB(Point(min.x - Amount, min.y - Amount), Point(max.x + Amount, max.y + Amount));

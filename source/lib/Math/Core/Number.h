@@ -94,7 +94,7 @@ inline T Max(const T&In1, const T&In2){
 template<typename T>
 inline T Clamp(const T&Val, const T&Low, const T&High){
   if(Low > High){
-    LogError("Number.h", "Clamp(T, T, T)", "Low bound is greater than high bound.");
+    LogWarning("Number.h", "Clamp(T, T, T)", "Low bound is greater than high bound.", {DEBUG_VAR(Val), DEBUG_VAR(Low), DEBUG_VAR(High)});
     return Low;
   }
   return (Val < Low) ? Low : ((Val > High) ? High : Val);
@@ -309,7 +309,7 @@ inline T Lerp(const T&From, const T&To, const W&Time){
  */
 inline Double InverseLerp(const Double&From, const Double&To, const Double&Val){
   if(From == To){
-    LogError("Number.h", "InverseLerp(Double, Double, Double)", "Bounds must be different.");
+    LogError("Number.h", "InverseLerp(Double, Double, Double)", "Bounds must be different.", {DEBUG_VAR(From), DEBUG_VAR(To), DEBUG_VAR(Val)});
     return 0;
   }
   return (Val - From) / (To - From);
@@ -361,7 +361,7 @@ inline Double SmootherStep(const Double&Time){
  */
 inline Double MoveTowards(const Double&From, const Double&To, const Double&MaxStep){
   if(MaxStep < 0){
-    LogError("Number.h", "MoveTowards(Double, Double, Double)", "Step must not be negative.");
+    LogError("Number.h", "MoveTowards(Double, Double, Double)", "Step must not be negative.", {DEBUG_VAR(From), DEBUG_VAR(To), DEBUG_VAR(MaxStep)});
     return From;
   }
   if(Abs(To - From) <= MaxStep)
@@ -379,7 +379,7 @@ inline Double MoveTowards(const Double&From, const Double&To, const Double&MaxSt
  */
 inline Double FloorMod(const Double&Val, const Double&Mod){
   if(Mod == 0){
-    LogError("Number.h", "FloorMod(Double, Double)", "Modulus must not be zero.");
+    LogError("Number.h", "FloorMod(Double, Double)", "Modulus must not be zero.", {DEBUG_VAR(Val), DEBUG_VAR(Mod)});
     return 0;
   }
   return Val - Floor(Val / Mod) * Mod;
@@ -395,7 +395,7 @@ inline Double FloorMod(const Double&Val, const Double&Mod){
  */
 inline Double Wrap(const Double&Val, const Double&Low, const Double&High){
   if(Low >= High){
-    LogError("Number.h", "Wrap(Double, Double, Double)", "Low bound must be smaller than high bound.");
+    LogError("Number.h", "Wrap(Double, Double, Double)", "Low bound must be smaller than high bound.", {DEBUG_VAR(Val), DEBUG_VAR(Low), DEBUG_VAR(High)});
     return Low;
   }
   return Low + FloorMod(Val - Low, High - Low);

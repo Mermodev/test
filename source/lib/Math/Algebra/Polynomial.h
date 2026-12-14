@@ -173,7 +173,7 @@ class Polynomial{
      */
     static Polynomial interpolate(const std::vector<Point> Points){
       if(Points.empty()){
-        LogError("Polynomial.h", "Polynomial::interpolate", "Polynomial must interpolate through at least one point.");
+        LogError("Polynomial.h", "Polynomial::interpolate", "Polynomial must interpolate through at least one point.", {MakeVar("Points.size()", Points.size())});
         return Polynomial();
       }
       const int N = (int)Points.size();
@@ -185,7 +185,7 @@ class Polynomial{
             continue;
           const Double Denominator = Points[i].x - Points[j].x;
           if(Denominator == Double(0)){
-            LogError("Polynomial.h", "Polynomial::interpolate", "Detected duplicate x-coordinate among sample points.");
+            LogError("Polynomial.h", "Polynomial::interpolate", "Detected duplicate x-coordinate among sample points.", {DEBUG_VAR(i), DEBUG_VAR(j), MakeVar("Points[i].x", Points[i].x)});
             continue;
           }
           const Polynomial Factor({ -Points[j].x / Denominator, Double(1) / Denominator });
@@ -208,15 +208,14 @@ class Polynomial{
      */
     static Polynomial interpolateHermite(const std::vector<Point>& Points){
       if(Points.empty()){
-        LogError("Polynomial.h", "Polynomial::interpolateHermite",
-            "Polynomial must interpolate through at least one point.");
+        LogError("Polynomial.h", "Polynomial::interpolateHermite", "Polynomial must interpolate through at least one point.", {MakeVar("Points.size()", Points.size())});
         return Polynomial();
       }
       const int N = (int)Points.size();
       for(int i = 0; i < N; i++)
         for(int j = i + 1; j < N; j++)
           if(Points[i].x == Points[j].x){
-            LogError("Polynomial.h", "Polynomial::interpolateHermite", "Detected duplicate x-coordinate among stationary points.");
+            LogError("Polynomial.h", "Polynomial::interpolateHermite", "Detected duplicate x-coordinate among stationary points.", {DEBUG_VAR(i), DEBUG_VAR(j), MakeVar("Points[i].x", Points[i].x)});
             return Polynomial();
           }
       Polynomial Result;
@@ -251,7 +250,7 @@ class Polynomial{
       int Count;
       In >> Count;
       if(Count <= 0){
-        LogError("Polynomial.h", "operator>>(Polynomial)", "Detected invalid coefficient count.");
+        LogError("Polynomial.h", "operator>>(Polynomial)", "Detected invalid coefficient count.", {DEBUG_VAR(Count)});
         P = Polynomial();
         return In;
       }

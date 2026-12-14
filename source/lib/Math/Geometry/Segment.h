@@ -80,8 +80,10 @@ struct Segment{
    */
   Point closestPoint(const Point&P) const{
     Double Denominator = lengthSquared();
-    if(Denominator == 0)
+    if(Denominator == 0){
+      LogWarning("Segment.h", "Segment::closestPoint", "The segment has zero length, its start is returned.", {DEBUG_VAR(a.x), DEBUG_VAR(a.y), DEBUG_VAR(P.x), DEBUG_VAR(P.y)});
       return a;
+    }
     Double Time = (P - a).dot(direction()) / Denominator;
     return at(Clamp(Time, Double(0), Double(1)));
   }

@@ -26,7 +26,7 @@ struct Polygon{
    */
   Polygon(vector<Point> _vertices) : vertices(_vertices){
     if(vertices.size() < 3)
-      LogError("Polygon.h", "Polygon(vector<Point>)", "A polygon needs at least 3 vertices.");
+      LogError("Polygon.h", "Polygon(vector<Point>)", "A polygon needs at least 3 vertices.", {MakeVar("_vertices.size()", _vertices.size())});
   }
   /**
    * @brief Constructs a Polygon from a `Triangle`.
@@ -75,7 +75,7 @@ struct Polygon{
    */
   Point vertex(int Index) const{
     if(Index < 0 || Index >= size()){
-      LogError("Polygon.h", "Polygon::vertex(int)", "Index is out of range.");
+      LogError("Polygon.h", "Polygon::vertex(int)", "Index is out of range.", {DEBUG_VAR(Index), MakeVar("size()", size())});
       return Point();
     }
     return vertices[Index];
@@ -88,7 +88,7 @@ struct Polygon{
    */
   Segment edge(int Index) const{
     if(Index < 0 || Index >= size()){
-      LogError("Polygon.h", "Polygon::edge(int)", "Index is out of range.");
+      LogError("Polygon.h", "Polygon::edge(int)", "Index is out of range.", {DEBUG_VAR(Index), MakeVar("size()", size())});
       return Segment();
     }
     return Segment(vertices[Index], vertices[(Index + 1) % size()]);
@@ -133,7 +133,7 @@ struct Polygon{
   Point centroid() const{
     Double Doubled = signedArea() * 2;
     if(Abs(Doubled) <= GeometryEpsilon){
-      LogError("Polygon.h", "Polygon::centroid()", "The polygon has zero area.");
+      LogError("Polygon.h", "Polygon::centroid()", "The polygon has zero area.", {MakeVar("size()", size()), DEBUG_VAR(Doubled)});
       return size() > 0 ? vertices[0] : Point();
     }
     Double X = 0, Y = 0;
@@ -260,7 +260,7 @@ struct Polygon{
    */
   Point closestBoundaryPoint(const Point& P) const{
     if(size() == 0){
-      LogError("Polygon.h", "Polygon::closestBoundaryPoint(Point)", "The polygon is empty.");
+      LogCritical("Polygon.h", "Polygon::closestBoundaryPoint(Point)", "The polygon is empty.", {MakeVar("P.x", P.x), MakeVar("P.y", P.y)});
       return P;
     }
     Point Best = edge(0).closestPoint(P);
@@ -370,7 +370,7 @@ struct Polygon{
   vector<Triangle> fan() const{
     vector<Triangle> Out;
     if(!isConvex()){
-      LogError("Polygon.h", "Polygon::fan()", "Fan triangulation needs a convex polygon.");
+      LogError("Polygon.h", "Polygon::fan()", "Fan triangulation needs a convex polygon.", {MakeVar("size()", size())});
       return Out;
     }
     for(int i = 1; i + 1 < size(); i++)
