@@ -109,7 +109,7 @@ inline bool IsPrime(Long In){
  */
 inline Integer FindFactor(Integer N){
   if(N < 4 || IsPrime(N)){
-    LogError("Prime.h", "FindFactor(Integer)", "Argument must be a composite number.");
+    LogError("Prime.h", "FindFactor(Integer)", "Argument must be a composite number.", {DEBUG_VAR(N)});
     return N;
   }
   for(Integer C = 1;; C++){
@@ -136,7 +136,7 @@ inline Integer FindFactor(Integer N){
 inline vector<Integer> Factorize(Integer N){
   vector<Integer> Out;
   if(N < 2){
-    LogError("Prime.h", "Factorize(Integer)", "Argument must be at least 2.");
+    LogError("Prime.h", "Factorize(Integer)", "Argument must be at least 2.", {DEBUG_VAR(N)});
     return Out;
   }
   for(Long P = 2; P < 100; P++){
@@ -226,7 +226,7 @@ inline vector<Short> PrimeFactors(Short In){
  */
 inline Long FindFactor(Long N){
   if(N < 4 || IsPrime(N)){
-    LogError("Prime.h", "FindFactor(Long)", "Argument must be a composite number.");
+    LogError("Prime.h", "FindFactor(Long)", "Argument must be a composite number.", {DEBUG_VAR(N)});
     return N;
   }
   for(Long C = 1;; C++){
@@ -253,7 +253,7 @@ inline Long FindFactor(Long N){
 inline vector<Long> Factorize(Long N){
   vector<Long> Out;
   if(N < 2){
-    LogError("Prime.h", "Factorize(Long)", "Argument must be at least 2.");
+    LogError("Prime.h", "Factorize(Long)", "Argument must be at least 2.", {DEBUG_VAR(N)});
     return Out;
   }
   for(Long P = 2; P < 100; P++){

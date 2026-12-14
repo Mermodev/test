@@ -105,7 +105,7 @@ struct Transform2D{
    */
   static Transform2D fromMatrix(const Matrix<Double>& M){
     if(M.height != 3 || M.width != 3){
-      LogError("Transform2D.h", "Transform2D::fromMatrix(Matrix)", "The matrix must be 3x3.");
+      LogError("Transform2D.h", "Transform2D::fromMatrix(Matrix)", "The matrix must be 3x3.", {MakeVar("M.height", M.height), MakeVar("M.width", M.width)});
       return Transform2D();
     }
     return Transform2D(M.values[0][0], M.values[1][0], M.values[0][1], M.values[1][1], M.values[0][2], M.values[1][2]);
@@ -196,7 +196,7 @@ struct Transform2D{
   Transform2D inverse() const{
     Double Det = determinant();
     if(Abs(Det) <= Epsilon){
-      LogError("Transform2D.h", "Transform2D::inverse()", "The transform is singular.");
+      LogError("Transform2D.h", "Transform2D::inverse()", "The transform is singular.", {DEBUG_VAR(Det)});
       return Transform2D();
     }
     Double IA = d / Det, IB = -b / Det, IC = -c / Det, ID = a / Det;

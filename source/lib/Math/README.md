@@ -1,7 +1,7 @@
 # Math
 
 Naming: objects and free functions are `PascalCase`, members of objects are `camelCase`.
-Errors and undefined behaviour are reported with `LogError` (`Debug.h`, outside this folder) and return a safe value.
+Errors and undefined behaviour are reported with `LogError` (`Debug.h`, outside this folder) and return a safe value. Logging is chosen per entry by a type (0 info, 1 warning, 2 error, 3 critical) and a string of 9 fields written as `0` and `1` (time, elapsed, thread, library, function, place, variable types, names, values), for example `"000110011"`. It can be switched with compiler flags without changing code: `-DNODEBUGINFO` makes every call do nothing, `-DNODEBUG_INFO`, `-DNODEBUG_WARNING`, `-DNODEBUG_ERROR`, `-DNODEBUG_CRITICAL` do the same for one type, `-DDEBUG_NO_TIME`, `-DDEBUG_NO_VALUES` and the like remove one field, `-DDEBUG_NO_COLOR` turns colors off.
 `<A, B, C> Arg` means the argument can be any one of those types. `<Number>` means any of Short, Integer, Long, Float, Double. `<Integral>` means Short, Integer or Long. `<Floating>` means Float or Double.
 
 Headers: `Math.h` = `Numeric.h` + `Geo.h`. `Numeric.h` = Core, Algebra, Linear, Noise, Signal. `Geo.h` = Geometry, Curves, Algorithms. Noise, Signal and Curves are prepared but empty.

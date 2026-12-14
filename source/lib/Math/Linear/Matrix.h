@@ -26,12 +26,12 @@ struct Matrix{
    */
   Matrix(vector<vector<T>> _values){
     if(_values.size() == 0 || _values[0].size() == 0){
-      LogError("Matrix.h", "Matrix(vector<vector<T>>)", "Input vector cannot be empty.");
+      LogError("Matrix.h", "Matrix(vector<vector<T>>)", "Input vector cannot be empty.", {MakeVar("_values.size()", _values.size())});
       return;
     }
     for(int I = 1; I < int(_values.size()); I++){
       if(_values[I].size() != _values[I - 1].size()){
-        LogError("Matrix.h", "Matrix(vector<vector<T>>)", "Input vector is not rectangular.");
+        LogError("Matrix.h", "Matrix(vector<vector<T>>)", "Input vector is not rectangular.", {MakeVar("_values.size()", _values.size())});
         return;
       }
     }
@@ -48,7 +48,7 @@ struct Matrix{
    */
   Matrix(int _height, int _width){
     if(_height <= 0 || _width <= 0){
-      LogError("Matrix.h", "Matrix(int, int)", "Input parameters must be positive.");
+      LogError("Matrix.h", "Matrix(int, int)", "Input parameters must be positive.", {DEBUG_VAR(_height), DEBUG_VAR(_width)});
       return;
     }
     height = _height;
@@ -100,7 +100,7 @@ struct Matrix{
    */
   T& at(int Row, int Col){
     if(Row < 0 || Row >= height || Col < 0 || Col >= width){
-      LogError("Matrix.h", "Matrix::at(int, int)", "Index is out of range.");
+      LogError("Matrix.h", "Matrix::at(int, int)", "Index is out of range.", {DEBUG_VAR(Row), DEBUG_VAR(Col), DEBUG_VAR(height), DEBUG_VAR(width)});
       return values[0][0];
     }
     return values[Row][Col];
@@ -115,7 +115,7 @@ struct Matrix{
    */
   const T& at(int Row, int Col) const{
     if(Row < 0 || Row >= height || Col < 0 || Col >= width){
-      LogError("Matrix.h", "Matrix::at(int, int)", "Index is out of range.");
+      LogError("Matrix.h", "Matrix::at(int, int)", "Index is out of range.", {DEBUG_VAR(Row), DEBUG_VAR(Col), DEBUG_VAR(height), DEBUG_VAR(width)});
       return values[0][0];
     }
     return values[Row][Col];
@@ -151,7 +151,7 @@ struct Matrix{
    */
   vector<T> row(int Row) const{
     if(Row < 0 || Row >= height){
-      LogError("Matrix.h", "Matrix::row(int)", "Index is out of range.");
+      LogError("Matrix.h", "Matrix::row(int)", "Index is out of range.", {DEBUG_VAR(Row), DEBUG_VAR(height)});
       return vector<T>();
     }
     return values[Row];
@@ -166,7 +166,7 @@ struct Matrix{
   vector<T> column(int Col) const{
     vector<T> Out;
     if(Col < 0 || Col >= width){
-      LogError("Matrix.h", "Matrix::column(int)", "Index is out of range.");
+      LogError("Matrix.h", "Matrix::column(int)", "Index is out of range.", {DEBUG_VAR(Col), DEBUG_VAR(width)});
       return Out;
     }
     for(int Row = 0; Row < height; Row++)
@@ -182,7 +182,7 @@ struct Matrix{
    */
   void swapRows(int Row1, int Row2){
     if(Row1 < 0 || Row1 >= height || Row2 < 0 || Row2 >= height){
-      LogError("Matrix.h", "Matrix::swapRows(int, int)", "Index is out of range.");
+      LogError("Matrix.h", "Matrix::swapRows(int, int)", "Index is out of range.", {DEBUG_VAR(Row1), DEBUG_VAR(Row2), DEBUG_VAR(height)});
       return;
     }
     swap(values[Row1], values[Row2]);
@@ -239,7 +239,7 @@ struct Matrix{
    */
   Matrix operator/ (const T& Other) const{
     if(Other == 0){
-      LogError("Matrix.h", "Matrix::operator/(T)", "Detected division by zero.");
+      LogError("Matrix.h", "Matrix::operator/(T)", "Detected division by zero.", {DEBUG_VAR(Other)});
       return *this;
     }
     Matrix Result = *this;
@@ -271,7 +271,7 @@ struct Matrix{
    */
   Matrix operator+ (const Matrix& Other) const{
     if(width != Other.width || height != Other.height){
-      LogError("Matrix.h", "Matrix::operator+(Matrix)", "The matrixes have different sizes.");
+      LogError("Matrix.h", "Matrix::operator+(Matrix)", "The matrixes have different sizes.", {DEBUG_VAR(height), DEBUG_VAR(width), MakeVar("Other.height", Other.height), MakeVar("Other.width", Other.width)});
       return *this;
     }
     Matrix Result = *this;
@@ -289,7 +289,7 @@ struct Matrix{
    */
   Matrix operator- (const Matrix& Other) const{
     if(width != Other.width || height != Other.height){
-      LogError("Matrix.h", "Matrix::operator-(Matrix)", "The matrixes have different sizes.");
+      LogError("Matrix.h", "Matrix::operator-(Matrix)", "The matrixes have different sizes.", {DEBUG_VAR(height), DEBUG_VAR(width), MakeVar("Other.height", Other.height), MakeVar("Other.width", Other.width)});
       return *this;
     }
     Matrix Result = *this;
@@ -307,7 +307,7 @@ struct Matrix{
    */
   Matrix operator* (const Matrix& Other) const{
     if(width != Other.height){
-      LogError("Matrix.h", "Matrix::operator*(Matrix)", "The matrixes don't have common edge.");
+      LogError("Matrix.h", "Matrix::operator*(Matrix)", "The matrixes don't have common edge.", {DEBUG_VAR(height), DEBUG_VAR(width), MakeVar("Other.height", Other.height), MakeVar("Other.width", Other.width)});
       return *this;
     }
     Matrix Result(static_cast<int>(height), static_cast<int>(Other.width));
@@ -326,7 +326,7 @@ struct Matrix{
    */
   vector<T> operator* (const vector<T>& Other) const{
     if(int(Other.size()) != int(width)){
-      LogError("Matrix.h", "Matrix::operator*(vector<T>)", "The vector size does not match the matrix width.");
+      LogError("Matrix.h", "Matrix::operator*(vector<T>)", "The vector size does not match the matrix width.", {DEBUG_VAR(width), MakeVar("Other.size()", Other.size())});
       return vector<T>();
     }
     vector<T> Result(int(height), T(0));
@@ -406,7 +406,7 @@ struct Matrix{
    */
   T trace() const{
     if(height != width){
-      LogError("Matrix.h", "Matrix::trace()", "The matrix is not square.");
+      LogError("Matrix.h", "Matrix::trace()", "The matrix is not square.", {DEBUG_VAR(height), DEBUG_VAR(width)});
       return 0;
     }
     T Out = 0;
@@ -422,7 +422,7 @@ struct Matrix{
    */
   T determinant() const{
     if(height != width){
-      LogError("Matrix.h", "Matrix::determinant()", "The matrix is not square.");
+      LogError("Matrix.h", "Matrix::determinant()", "The matrix is not square.", {DEBUG_VAR(height), DEBUG_VAR(width)});
       return 0;
     }
     int N = (int)height;
@@ -457,7 +457,7 @@ struct Matrix{
    */
   Matrix inverse() const{
     if(height != width){
-      LogError("Matrix.h", "Matrix::inverse()", "The matrix is not square.");
+      LogError("Matrix.h", "Matrix::inverse()", "The matrix is not square.", {DEBUG_VAR(height), DEBUG_VAR(width)});
       return *this;
     }
     int N = (int)height;
@@ -469,7 +469,7 @@ struct Matrix{
         if(Abs(A.values[I][Col]) > Abs(A.values[Best][Col]))
           Best = I;
       if(Abs(A.values[Best][Col]) <= T(1e-12)){
-        LogError("Matrix.h", "Matrix::inverse()", "The matrix is singular.");
+        LogError("Matrix.h", "Matrix::inverse()", "The matrix is singular.", {DEBUG_VAR(height)});
         return *this;
       }
       if(Best != Col){
@@ -504,7 +504,7 @@ struct Matrix{
    */
   Matrix solve(const Matrix& Right) const{
     if(height != width || Right.height != height){
-      LogError("Matrix.h", "Matrix::solve(Matrix)", "The system must be square and the right side must have the same height.");
+      LogError("Matrix.h", "Matrix::solve(Matrix)", "The system must be square and the right side must have the same height.", {DEBUG_VAR(height), DEBUG_VAR(width), MakeVar("Right.height", Right.height)});
       return Right;
     }
     int N = (int)height;
@@ -516,7 +516,7 @@ struct Matrix{
         if(Abs(A.values[I][Col]) > Abs(A.values[Best][Col]))
           Best = I;
       if(Abs(A.values[Best][Col]) <= T(1e-12)){
-        LogError("Matrix.h", "Matrix::solve(Matrix)", "The matrix is singular.");
+        LogError("Matrix.h", "Matrix::solve(Matrix)", "The matrix is singular.", {DEBUG_VAR(height)});
         return Right;
       }
       swap(A.values[Col], A.values[Best]);
@@ -562,7 +562,7 @@ struct Matrix{
    */
   Matrix power(Long Exponent) const{
     if(height != width){
-      LogError("Matrix.h", "Matrix::power(Long)", "The matrix is not square.");
+      LogError("Matrix.h", "Matrix::power(Long)", "The matrix is not square.", {DEBUG_VAR(height), DEBUG_VAR(width), DEBUG_VAR(Exponent)});
       return *this;
     }
     Matrix Base = *this;

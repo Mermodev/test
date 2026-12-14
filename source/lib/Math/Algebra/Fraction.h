@@ -45,7 +45,7 @@ class Fraction{
      */
     Fraction(T _numerator, T _denominator) : numerator(_numerator), denominator(_denominator){
       if(denominator == 0){
-        LogError("Fraction.h", "Fraction(T, T)", "Denominator must not be zero.");
+        LogError("Fraction.h", "Fraction(T, T)", "Denominator must not be zero.", {DEBUG_VAR(_numerator), DEBUG_VAR(_denominator)});
         numerator = 0;
         denominator = 1;
         return;
@@ -62,7 +62,7 @@ class Fraction{
      */
     static Fraction approximate(Double Value, T MaxDenominator){
       if(MaxDenominator < 1 || Value != Value || Abs(Value) > Double(T::max)){
-        LogError("Fraction.h", "Fraction::approximate(Double, T)", "Detected invalid value or denominator limit.");
+        LogError("Fraction.h", "Fraction::approximate(Double, T)", "Detected invalid value or denominator limit.", {DEBUG_VAR(Value), DEBUG_VAR(MaxDenominator)});
         return Fraction();
       }
       const bool Negative = Value < 0;
@@ -143,7 +143,7 @@ class Fraction{
      */
     Fraction operator/ (const Fraction& Other) const{
       if(Other.numerator == 0){
-        LogError("Fraction.h", "Fraction::operator/", "Detected division by zero.");
+        LogError("Fraction.h", "Fraction::operator/", "Detected division by zero.", {DEBUG_VAR(numerator), DEBUG_VAR(denominator), MakeVar("Other.numerator", Other.numerator), MakeVar("Other.denominator", Other.denominator)});
         return Fraction();
       }
       return *this * Other.reciprocal();
@@ -237,7 +237,7 @@ class Fraction{
      */
     Fraction reciprocal() const{
       if(numerator == 0){
-        LogError("Fraction.h", "Fraction::reciprocal", "Zero has no reciprocal.");
+        LogError("Fraction.h", "Fraction::reciprocal", "Zero has no reciprocal.", {DEBUG_VAR(numerator), DEBUG_VAR(denominator)});
         return Fraction();
       }
       return Fraction(denominator, numerator);

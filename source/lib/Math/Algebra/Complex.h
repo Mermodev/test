@@ -80,7 +80,7 @@ struct Complex{
   Complex operator/ (const Complex& Other) const{
     const T Denominator = Other.real * Other.real + Other.imag * Other.imag;
     if(Denominator == 0){
-      LogError("Complex.h", "Complex::operator/", "Detected division by zero.");
+      LogError("Complex.h", "Complex::operator/", "Detected division by zero.", {MakeVar("Other.real", Other.real), MakeVar("Other.imag", Other.imag), DEBUG_VAR(real), DEBUG_VAR(imag)});
       return Complex();
     }
     return Complex((real * Other.real + imag * Other.imag) / Denominator, (imag * Other.real - real * Other.imag) / Denominator);
@@ -248,7 +248,7 @@ inline Complex<T> Exp(const Complex<T>& In){
 template<typename T>
 inline Complex<T> Log(const Complex<T>& In){
   if(In.real == 0 && In.imag == 0){
-    LogError("Complex.h", "Log(Complex)", "Logarithm of zero is undefined.");
+    LogError("Complex.h", "Log(Complex)", "Logarithm of zero is undefined.", {MakeVar("In.real", In.real), MakeVar("In.imag", In.imag)});
     return Complex<T>();
   }
   return Complex<T>(T(Log(In.abs())), T(In.arg()));

@@ -65,7 +65,7 @@ inline vector<array<int, 3>> TriangulateIndices(vector<Point>&V){
         break;
       }
     if(Flat == -1){
-      LogError("Triangulation.h", "TriangulateIndices()", "Polygon is not simple");
+      LogError("Triangulation.h", "TriangulateIndices()", "Polygon is not simple", {DEBUG_VAR(Cur), DEBUG_VAR(Left)});
       return Result;
     }
     Cur = Prev[Flat];
@@ -86,8 +86,10 @@ inline vector<array<int, 3>> TriangulateIndices(vector<Point>&V){
  */
 inline vector<Triangle> Triangulate(vector<Point> Vertices){
   vector<Triangle> Result;
-  if(Vertices.size() < 3)
+  if(Vertices.size() < 3){
+    LogWarning("Triangulation.h", "Triangulate(vector<Point>)", "A polygon needs at least 3 vertices, no triangles were made.", {DEBUG_VAR(Vertices.size())});
     return Result;
+  }
   if(!Polygon(Vertices).isCounterClockwise())
     reverse(Vertices.begin(), Vertices.end());
   for(auto&e : TriangulateIndices(Vertices))
