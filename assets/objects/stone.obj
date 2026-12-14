@@ -1,0 +1,7 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A solid stone block. Neighbouring blocks of a placement repeat into one wide solid.
+[object]
+kind = solid
+size = 1 1
+color = 72 76 96
+edge = 118 124 150

@@ -1,0 +1,6 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# Where the enemy stands at the start of a fight.
+[object]
+kind = enemyStart
+size = 1 1
+color = 0 0 0

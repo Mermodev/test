@@ -1,0 +1,6 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A door. Stand in it and press F or Enter; place it with to=<level id> and optionally spawn=<name of a player_start in that level>.
+[object]
+kind = portal
+size = 1 2
+color = 92 60 40

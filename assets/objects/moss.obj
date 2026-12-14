@@ -1,0 +1,7 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A solid mossy block.
+[object]
+kind = solid
+size = 1 1
+color = 58 88 66
+edge = 110 150 100
