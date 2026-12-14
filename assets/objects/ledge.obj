@@ -1,0 +1,8 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A one way platform made of stone: jump up through it, hold down to drop.
+[object]
+kind = platform
+size = 1 1
+color = 86 98 128
+edge = 140 156 196
+thickness = 16

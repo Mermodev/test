@@ -1,0 +1,6 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A tall pillar behind the action.
+[object]
+kind = decor
+size = 1 6
+color = 52 56 74

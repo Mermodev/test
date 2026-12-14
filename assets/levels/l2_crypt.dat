@@ -1,0 +1,39 @@
+# Placeholder level of the enemy test. Format: source/enemy_temp/Level.h (LoadLevel).
+# place <object> <column> <row> [repeatX [repeatY]] [name=..] [to=<level id> spawn=<start name>]   (columns and rows are tiles of 32 units, row 0 is the top)
+[level]
+name = The Crypt
+size = 100 28
+enemy = assassin
+background = 30 22 26
+
+place brick 0 0 100 1
+place brick 0 27 100 1
+place brick 0 1 1 26
+place brick 99 1 1 26
+place player_start 4 26 name=start
+place player_start 93 26 name=east
+place enemy_start 50 26
+place door 2 25 to=l1_training spawn=east
+place door 96 25 to=l3_tower spawn=start
+place brick 30 26 8 1
+place brick 60 25 10 2
+place brick 84 26 6 1
+place torch 12 24
+place torch 44 24
+place torch 70 24
+place torch 88 24
+place pillar 8 21
+place pillar 28 21
+place pillar 48 21
+place pillar 68 21
+place pillar 80 21
+place wood 8 23 11
+place wood 16 19 11
+place wood 24 15 11
+place wood 40 23 17
+place wood 50 19 13
+place wood 58 15 13
+place wood 66 11 13
+place wood 74 23 17
+place wood 82 19 11
+place wood 88 15 9

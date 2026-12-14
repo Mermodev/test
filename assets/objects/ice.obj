@@ -1,0 +1,8 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A one way platform made of ice.
+[object]
+kind = platform
+size = 1 1
+color = 130 180 210
+edge = 220 240 255
+thickness = 16

@@ -1,0 +1,6 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# Where the player stands. Give it name=<name> so doors can lead to it; the one named 'start' (or the first) is the default.
+[object]
+kind = playerStart
+size = 1 1
+color = 0 0 0

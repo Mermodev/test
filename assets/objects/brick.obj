@@ -1,0 +1,7 @@
+# Placeholder object of the test levels. Format: source/enemy_temp/Level.h (ObjectDef).
+# A solid brick block.
+[object]
+kind = solid
+size = 1 1
+color = 104 66 58
+edge = 150 100 85
